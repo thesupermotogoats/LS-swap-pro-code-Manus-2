@@ -1,12 +1,12 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Wrench, Car, FileText, MessageSquare, DollarSign } from "lucide-react";
+import { Wrench, Car, FileText, Zap, ArrowRight } from "lucide-react";
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -32,11 +32,49 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-card"><div className="container flex h-16 items-center justify-between"><Link href="/"><a className="flex items-center gap-2"><Wrench className="h-6 w-6 text-primary" /><span className="text-xl font-bold">LS Swap Pro</span></a></Link><div className="flex items-center gap-4"><span className="text-sm">{user?.name}</span><Button variant="outline" size="sm" onClick={() => logout().then(() => setLocation("/"))}>Logout</Button></div></div></header>
-      <main className="container py-8"><h1 className="text-3xl font-bold mb-8">Dashboard</h1>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8"><Card><CardHeader><Car className="h-8 w-8 text-primary mb-2" /><CardTitle>Vehicles</CardTitle></CardHeader><CardContent><p className="text-3xl font-bold">{vehicles.data?.length || 0}</p></CardContent></Card><Card><CardHeader><FileText className="h-8 w-8 text-primary mb-2" /><CardTitle>Projects</CardTitle></CardHeader><CardContent><p className="text-3xl font-bold">{projects.data?.length || 0}</p></CardContent></Card><Card><CardHeader><FileText className="h-8 w-8 text-primary mb-2" /><CardTitle>Generate Guide</CardTitle></CardHeader><CardContent><Button asChild><Link href="/generate">Create Guide</Link></Button></CardContent></Card></div>
-        <Card className="mb-8"><CardHeader><CardTitle>Decode VIN</CardTitle></CardHeader><CardContent><div className="flex gap-2"><Input placeholder="Enter 17-character VIN" value={vin} onChange={(e) => setVin(e.target.value.toUpperCase())} maxLength={17} /><Button onClick={handleDecodeVIN} disabled={vin.length !== 17}>Decode</Button></div></CardContent></Card>
-        <div className="grid md:grid-cols-2 gap-6"><Card><CardHeader><CardTitle>My Vehicles</CardTitle></CardHeader><CardContent>{vehicles.data?.map(v => <div key={v.id} className="p-2 border-b">{v.year} {v.make} {v.model}</div>)}</CardContent></Card><Card><CardHeader><CardTitle>My Projects</CardTitle></CardHeader><CardContent>{projects.data?.map(p => <div key={p.id} className="p-2 border-b">{p.name}</div>)}</CardContent></Card></div>
+      <header className="border-b border-border/40 bg-card/50 backdrop-blur-xl">
+        <div className="container flex h-20 items-center justify-between">
+          <Link href="/"><a className="flex items-center gap-3"><Wrench className="h-7 w-7 text-primary" /><span className="text-xl font-bold">LS SWAP <span className="text-primary">PRO</span></span></a></Link>
+          <div className="flex items-center gap-6"><span className="text-sm font-medium">{user?.name}</span><Button variant="outline" onClick={() => logout().then(() => setLocation("/"))}>Logout</Button></div>
+        </div>
+      </header>
+      
+      <main className="container py-12">
+        <div className="mb-12"><h1 className="text-5xl font-black mb-2">Dashboard</h1><p className="text-xl text-muted-foreground">Manage your vehicles and swap projects</p></div>
+        
+        <div className="grid md:grid-cols-3 gap-6 mb-12">
+          <Card className="p-8 bg-gradient-to-br from-card to-card/50 border-border/40 hover:border-primary/40 transition-all group">
+            <Car className="h-10 w-10 text-primary mb-4 group-hover:scale-110 transition-transform" />
+            <div className="text-4xl font-black mb-2">{vehicles.data?.length || 0}</div>
+            <div className="text-sm text-muted-foreground uppercase tracking-wider">Vehicles</div>
+          </Card>
+          <Card className="p-8 bg-gradient-to-br from-card to-card/50 border-border/40 hover:border-primary/40 transition-all group">
+            <FileText className="h-10 w-10 text-primary mb-4 group-hover:scale-110 transition-transform" />
+            <div className="text-4xl font-black mb-2">{projects.data?.length || 0}</div>
+            <div className="text-sm text-muted-foreground uppercase tracking-wider">Projects</div>
+          </Card>
+          <Card className="p-8 bg-gradient-to-br from-primary/10 to-primary/5 border-primary/40 hover:border-primary transition-all group cursor-pointer" onClick={() => setLocation("/generate")}>
+            <Zap className="h-10 w-10 text-primary mb-4 group-hover:scale-110 transition-transform" />
+            <div className="text-xl font-bold mb-2">Generate Guide</div>
+            <div className="text-sm text-muted-foreground flex items-center gap-2">Create new swap guide <ArrowRight className="h-4 w-4" /></div>
+          </Card>
+        </div>
+
+        <Card className="p-8 mb-12 bg-card/50 border-border/40">
+          <h2 className="text-2xl font-bold mb-6">Decode VIN</h2>
+          <div className="flex gap-4"><Input placeholder="Enter 17-character VIN" value={vin} onChange={(e) => setVin(e.target.value.toUpperCase())} maxLength={17} className="text-lg h-14 bg-background border-border/60" /><Button onClick={handleDecodeVIN} disabled={vin.length !== 17} size="lg" className="px-8 glow-effect">Decode</Button></div>
+        </Card>
+
+        <div className="grid md:grid-cols-2 gap-8">
+          <Card className="p-8 bg-card/50 border-border/40">
+            <h2 className="text-2xl font-bold mb-6">My Vehicles</h2>
+            <div className="space-y-3">{vehicles.data?.length ? vehicles.data.map(v => <div key={v.id} className="p-4 rounded-lg bg-background border border-border/40 hover:border-primary/40 transition-all"><div className="font-semibold">{v.year} {v.make} {v.model}</div><div className="text-sm text-muted-foreground">{v.vehicleType}</div></div>) : <p className="text-muted-foreground">No vehicles yet. Decode a VIN to get started.</p>}</div>
+          </Card>
+          <Card className="p-8 bg-card/50 border-border/40">
+            <h2 className="text-2xl font-bold mb-6">My Projects</h2>
+            <div className="space-y-3">{projects.data?.length ? projects.data.map(p => <div key={p.id} className="p-4 rounded-lg bg-background border border-border/40 hover:border-primary/40 transition-all"><div className="font-semibold">{p.name}</div><div className="text-sm text-muted-foreground">{p.status}</div></div>) : <p className="text-muted-foreground">No projects yet. Generate a guide to start.</p>}</div>
+          </Card>
+        </div>
       </main>
     </div>
   );
