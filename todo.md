@@ -1,0 +1,75 @@
+# LS Swap Pro - Project TODO
+
+## Database Schema & Infrastructure
+- [x] Design comprehensive database schema for vehicles, guides, subscriptions, affiliates
+- [x] Create tables for users, vehicles, swap guides, parts, subscriptions, payments, affiliate tracking
+- [x] Set up database relationships and indexes
+
+## VIN Decoder & Vehicle System
+- [x] Integrate NHTSA vPIC API for VIN decoding
+- [x] Create vehicle specification storage and retrieval system
+- [x] Build compatibility checking system for LS/Vortec engines
+- [ ] Implement vehicle search and filter functionality
+
+## Authentication & Subscription
+- [x] Configure role-based access control (free vs paid subscribers)
+- [x] Add Stripe payment integration feature
+- [x] Implement subscription plan management
+- [x] Create one-time purchase flow for individual guides
+- [x] Build payment record tracking system
+
+## Guide Generation System
+- [x] Create AI-powered guide generation using LLM
+- [ ] Implement web scraping for manufacturer and forum data
+- [x] Build step-by-step instruction formatter
+- [x] Add wiring harness information system
+- [x] Create technical specifications database
+- [ ] Implement guide versioning and updates
+
+## Parts & Affiliate System
+- [x] Build parts list database with compatibility charts
+- [x] Implement affiliate link management for parts
+- [x] Create affiliate program for website marketers
+- [x] Build commission tracking for both types of affiliates
+- [x] Implement affiliate dashboard with earnings reports
+- [x] Create affiliate signup and approval workflow
+
+## User Dashboard
+- [x] Build saved vehicles management
+- [x] Create swap projects tracking
+- [x] Implement purchased guides library
+- [x] Add parts purchase history
+- [x] Show affiliate earnings (for affiliates)
+
+## Admin Panel
+- [ ] Create guide content management system
+- [ ] Build user subscription management
+- [ ] Implement payment records viewer
+- [ ] Create affiliate program management
+- [ ] Add affiliate marketer tracking and approval
+- [ ] Build commission payout management
+
+## AI Chat Interface
+- [x] Implement interactive chat for swap questions
+- [x] Create personalized recommendation engine
+- [x] Integrate vehicle-specific context into chat
+- [x] Add chat history and saved conversations
+
+## Notifications & Communication
+- [x] Set up email notifications for purchases
+- [x] Implement subscription confirmation emails
+- [x] Create new guide publication notifications
+- [x] Build notification preferences system
+
+## Search & Discovery
+- [ ] Implement guide search by make, model, year, trim
+- [ ] Add engine and transmission filtering
+- [ ] Create compatibility search system
+- [ ] Build featured guides section
+
+## Testing & Deployment
+- [ ] Write comprehensive vitest tests for all features
+- [ ] Test payment flows end-to-end
+- [ ] Verify affiliate tracking accuracy
+- [ ] Test guide generation quality
+- [ ] Create production checkpoint

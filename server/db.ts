@@ -1,11 +1,23 @@
-import { eq } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, users, 
+  vehicles, InsertVehicle, Vehicle,
+  engines, InsertEngine, Engine,
+  swapGuides, InsertSwapGuide, SwapGuide,
+  parts, InsertPart, Part,
+  guideParts, InsertGuidePart,
+  purchases, InsertPurchase, Purchase,
+  affiliateCommissions, InsertAffiliateCommission,
+  swapProjects, InsertSwapProject, SwapProject,
+  chatConversations, InsertChatConversation,
+  chatMessages, InsertChatMessage,
+  notifications, InsertNotification
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -17,6 +29,8 @@ export async function getDb() {
   }
   return _db;
 }
+
+// ===== USER OPERATIONS =====
 
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
@@ -35,7 +49,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     };
     const updateSet: Record<string, unknown> = {};
 
-    const textFields = ["name", "email", "loginMethod"] as const;
+    const textFields = ["name", "email", "loginMethod", "subscriptionId", "stripeCustomerId", "affiliateCode"] as const;
     type TextField = (typeof textFields)[number];
 
     const assignNullable = (field: TextField) => {
@@ -58,6 +72,22 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     } else if (user.openId === ENV.ownerOpenId) {
       values.role = 'admin';
       updateSet.role = 'admin';
+    }
+    if (user.subscriptionStatus !== undefined) {
+      values.subscriptionStatus = user.subscriptionStatus;
+      updateSet.subscriptionStatus = user.subscriptionStatus;
+    }
+    if (user.subscriptionEndsAt !== undefined) {
+      values.subscriptionEndsAt = user.subscriptionEndsAt;
+      updateSet.subscriptionEndsAt = user.subscriptionEndsAt;
+    }
+    if (user.isAffiliate !== undefined) {
+      values.isAffiliate = user.isAffiliate;
+      updateSet.isAffiliate = user.isAffiliate;
+    }
+    if (user.affiliateApproved !== undefined) {
+      values.affiliateApproved = user.affiliateApproved;
+      updateSet.affiliateApproved = user.affiliateApproved;
     }
 
     if (!values.lastSignedIn) {
@@ -85,8 +115,379 @@ export async function getUserByOpenId(openId: string) {
   }
 
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateUserSubscription(userId: number, data: {
+  subscriptionStatus: "free" | "active" | "cancelled" | "expired";
+  subscriptionId?: string;
+  stripeCustomerId?: string;
+  subscriptionEndsAt?: Date | null;
+}) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set(data).where(eq(users.id, userId));
+}
+
+export async function getUserByAffiliateCode(code: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(users).where(eq(users.affiliateCode, code)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// ===== VEHICLE OPERATIONS =====
+
+export async function createVehicle(vehicle: InsertVehicle) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(vehicles).values(vehicle);
+  return Number((result as any).insertId);
+}
+
+export async function getUserVehicles(userId: number): Promise<Vehicle[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(vehicles).where(eq(vehicles.userId, userId)).orderBy(desc(vehicles.createdAt));
+}
+
+export async function getVehicleById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(vehicles).where(eq(vehicles.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function deleteVehicle(id: number, userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(vehicles).where(and(eq(vehicles.id, id), eq(vehicles.userId, userId)));
+}
+
+// ===== ENGINE OPERATIONS =====
+
+export async function createEngine(engine: InsertEngine) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(engines).values(engine);
+  return Number((result as any).insertId);
+}
+
+export async function getAllEngines(): Promise<Engine[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(engines).orderBy(engines.series, engines.name);
+}
+
+export async function getEngineById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(engines).where(eq(engines.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function searchEngines(series?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  if (series) {
+    return await db.select().from(engines).where(eq(engines.series, series));
+  }
+  return await db.select().from(engines);
+}
+
+// ===== SWAP GUIDE OPERATIONS =====
+
+export async function createSwapGuide(guide: InsertSwapGuide) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(swapGuides).values(guide);
+  return Number((result as any).insertId);
+}
+
+export async function getSwapGuideById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(swapGuides).where(eq(swapGuides.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getPublishedGuides(): Promise<SwapGuide[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(swapGuides)
+    .where(eq(swapGuides.isPublished, true))
+    .orderBy(desc(swapGuides.createdAt));
+}
+
+export async function searchGuides(filters: {
+  recipientVehicleId?: number;
+  engineId?: number;
+  isPremium?: boolean;
+}) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const conditions = [eq(swapGuides.isPublished, true)];
+  if (filters.recipientVehicleId) conditions.push(eq(swapGuides.recipientVehicleId, filters.recipientVehicleId));
+  if (filters.engineId) conditions.push(eq(swapGuides.engineId, filters.engineId));
+  if (filters.isPremium !== undefined) conditions.push(eq(swapGuides.isPremium, filters.isPremium));
+  
+  return await db.select().from(swapGuides).where(and(...conditions));
+}
+
+export async function updateSwapGuide(id: number, data: Partial<InsertSwapGuide>) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(swapGuides).set(data).where(eq(swapGuides.id, id));
+}
+
+// ===== PARTS OPERATIONS =====
+
+export async function createPart(part: InsertPart) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(parts).values(part);
+  return Number((result as any).insertId);
+}
+
+export async function getPartById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(parts).where(eq(parts.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAllParts(): Promise<Part[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(parts).orderBy(parts.category, parts.name);
+}
+
+export async function getPartsByCategory(category: string): Promise<Part[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(parts).where(eq(parts.category, category));
+}
+
+export async function getGuidePartsList(guideId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select({
+    guidePart: guideParts,
+    part: parts
+  })
+  .from(guideParts)
+  .leftJoin(parts, eq(guideParts.partId, parts.id))
+  .where(eq(guideParts.guideId, guideId));
+}
+
+export async function addPartToGuide(data: InsertGuidePart) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(guideParts).values(data);
+  return Number((result as any).insertId);
+}
+
+// ===== PURCHASE OPERATIONS =====
+
+export async function createPurchase(purchase: InsertPurchase) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(purchases).values(purchase);
+  return Number((result as any).insertId);
+}
+
+export async function getUserPurchases(userId: number): Promise<Purchase[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(purchases)
+    .where(eq(purchases.userId, userId))
+    .orderBy(desc(purchases.createdAt));
+}
+
+export async function getPurchaseById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(purchases).where(eq(purchases.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updatePurchaseStatus(id: number, status: "pending" | "completed" | "failed" | "refunded") {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(purchases).set({ status }).where(eq(purchases.id, id));
+}
+
+export async function hasUserPurchasedGuide(userId: number, guideId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const result = await db.select().from(purchases)
+    .where(and(
+      eq(purchases.userId, userId),
+      eq(purchases.itemType, "guide"),
+      eq(purchases.itemId, guideId),
+      eq(purchases.status, "completed")
+    ))
+    .limit(1);
+  return result.length > 0;
+}
+
+// ===== AFFILIATE OPERATIONS =====
+
+export async function createAffiliateCommission(commission: InsertAffiliateCommission) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(affiliateCommissions).values(commission);
+  return Number((result as any).insertId);
+}
+
+export async function getAffiliateCommissions(affiliateUserId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(affiliateCommissions)
+    .where(eq(affiliateCommissions.affiliateUserId, affiliateUserId))
+    .orderBy(desc(affiliateCommissions.createdAt));
+}
+
+export async function getAffiliateTotalEarnings(affiliateUserId: number) {
+  const db = await getDb();
+  if (!db) return { total: 0, pending: 0, paid: 0 };
+  
+  const result = await db.select({
+    status: affiliateCommissions.status,
+    total: sql<number>`SUM(${affiliateCommissions.amount})`
+  })
+  .from(affiliateCommissions)
+  .where(eq(affiliateCommissions.affiliateUserId, affiliateUserId))
+  .groupBy(affiliateCommissions.status);
+  
+  const earnings = { total: 0, pending: 0, paid: 0 };
+  result.forEach(row => {
+    const amount = Number(row.total) || 0;
+    earnings.total += amount;
+    if (row.status === 'pending') earnings.pending = amount;
+    if (row.status === 'paid') earnings.paid = amount;
+  });
+  
+  return earnings;
+}
+
+// ===== SWAP PROJECT OPERATIONS =====
+
+export async function createSwapProject(project: InsertSwapProject) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(swapProjects).values(project);
+  return Number((result as any).insertId);
+}
+
+export async function getUserProjects(userId: number): Promise<SwapProject[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(swapProjects)
+    .where(eq(swapProjects.userId, userId))
+    .orderBy(desc(swapProjects.updatedAt));
+}
+
+export async function getProjectById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(swapProjects).where(eq(swapProjects.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateProject(id: number, userId: number, data: Partial<InsertSwapProject>) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(swapProjects).set(data).where(and(eq(swapProjects.id, id), eq(swapProjects.userId, userId)));
+}
+
+export async function deleteProject(id: number, userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(swapProjects).where(and(eq(swapProjects.id, id), eq(swapProjects.userId, userId)));
+}
+
+// ===== CHAT OPERATIONS =====
+
+export async function createChatConversation(conversation: InsertChatConversation) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(chatConversations).values(conversation);
+  return Number((result as any).insertId);
+}
+
+export async function getUserConversations(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(chatConversations)
+    .where(eq(chatConversations.userId, userId))
+    .orderBy(desc(chatConversations.updatedAt));
+}
+
+export async function getConversationById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(chatConversations).where(eq(chatConversations.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createChatMessage(message: InsertChatMessage) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(chatMessages).values(message);
+  // Update conversation timestamp
+  await db.update(chatConversations)
+    .set({ updatedAt: new Date() })
+    .where(eq(chatConversations.id, message.conversationId));
+  return Number((result as any).insertId);
+}
+
+export async function getConversationMessages(conversationId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(chatMessages)
+    .where(eq(chatMessages.conversationId, conversationId))
+    .orderBy(chatMessages.createdAt);
+}
+
+// ===== NOTIFICATION OPERATIONS =====
+
+export async function createNotification(notification: InsertNotification) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(notifications).values(notification);
+  return Number((result as any).insertId);
+}
+
+export async function getUserNotifications(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(notifications)
+    .where(eq(notifications.userId, userId))
+    .orderBy(desc(notifications.createdAt));
+}
+
+export async function markNotificationAsRead(id: number, userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(notifications)
+    .set({ isRead: true })
+    .where(and(eq(notifications.id, id), eq(notifications.userId, userId)));
+}
+
+export async function getUnreadNotificationCount(userId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const result = await db.select({ count: sql<number>`COUNT(*)` })
+    .from(notifications)
+    .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+  return result[0]?.count || 0;
+}

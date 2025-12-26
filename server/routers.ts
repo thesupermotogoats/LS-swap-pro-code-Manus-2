@@ -1,28 +1,118 @@
+import { z } from "zod";
+import { TRPCError } from "@trpc/server";
+import Stripe from "stripe";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import * as db from "./db";
+import { decodeVIN, checkLSCompatibility } from "./vin-decoder";
+import { generateSwapGuide } from "./guide-generator";
+import { SUBSCRIPTION_PLANS, ONE_TIME_GUIDE_PRICE } from "./products";
+import { invokeLLM } from "./_core/llm";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2025-12-15.clover" });
+
+const subscriberProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.subscriptionStatus !== 'active') throw new TRPCError({ code: 'FORBIDDEN', message: 'Subscription required' });
+  return next({ ctx });
+});
+
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
+  return next({ ctx });
+});
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
+      ctx.res.clearCookie(COOKIE_NAME, { ...getSessionCookieOptions(ctx.req), maxAge: -1 });
+      return { success: true } as const;
     }),
   }),
-
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  vehicles: router({
+    decodeVIN: protectedProcedure.input(z.object({ vin: z.string() })).mutation(async ({ input }) => {
+      const spec = await decodeVIN(input.vin);
+      if (spec.errorCode) throw new TRPCError({ code: 'BAD_REQUEST', message: spec.errorText });
+      return { spec, compatibility: checkLSCompatibility(spec) };
+    }),
+    create: protectedProcedure.input(z.object({ vin: z.string().optional(), year: z.number().optional(), make: z.string().optional(), model: z.string().optional(), vehicleType: z.enum(['donor', 'recipient']), specifications: z.string().optional() })).mutation(async ({ ctx, input }) => {
+      return { id: await db.createVehicle({ ...input, userId: ctx.user.id }) };
+    }),
+    list: protectedProcedure.query(async ({ ctx }) => db.getUserVehicles(ctx.user.id)),
+    delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(async ({ ctx, input }) => {
+      await db.deleteVehicle(input.id, ctx.user.id);
+      return { success: true };
+    }),
+  }),
+  engines: router({
+    list: publicProcedure.query(() => db.getAllEngines()),
+  }),
+  guides: router({
+    generate: subscriberProcedure.input(z.object({ recipientVehicleId: z.number(), engineId: z.number() })).mutation(async ({ ctx, input }) => {
+      const vehicle = await db.getVehicleById(input.recipientVehicleId);
+      if (!vehicle || vehicle.userId !== ctx.user.id) throw new TRPCError({ code: 'NOT_FOUND' });
+      const engine = await db.getEngineById(input.engineId);
+      if (!engine) throw new TRPCError({ code: 'NOT_FOUND' });
+      const guide = await generateSwapGuide({ recipientVehicle: JSON.parse(vehicle.specifications || '{}'), targetEngine: engine });
+      const guideId = await db.createSwapGuide({ recipientVehicleId: input.recipientVehicleId, engineId: input.engineId, title: guide.title, description: guide.description, difficulty: guide.difficulty, estimatedTime: guide.estimatedTime, estimatedCost: guide.estimatedCost, content: guide.content, wiringInfo: guide.wiringInfo, technicalSpecs: JSON.stringify(guide.technicalSpecs), isPremium: true, isPublished: true, generatedBy: 'ai' });
+      return { guideId, guide };
+    }),
+    getById: protectedProcedure.input(z.object({ id: z.number() })).query(async ({ ctx, input }) => {
+      const guide = await db.getSwapGuideById(input.id);
+      if (!guide) throw new TRPCError({ code: 'NOT_FOUND' });
+      if (ctx.user.subscriptionStatus !== 'active' && !(await db.hasUserPurchasedGuide(ctx.user.id, input.id))) throw new TRPCError({ code: 'FORBIDDEN' });
+      return guide;
+    }),
+    list: publicProcedure.query(() => db.getPublishedGuides()),
+  }),
+  payments: router({
+    createSubscriptionCheckout: protectedProcedure.input(z.object({ plan: z.enum(['MONTHLY', 'YEARLY']), affiliateCode: z.string().optional() })).mutation(async ({ ctx, input }) => {
+      const session = await stripe.checkout.sessions.create({
+        customer_email: ctx.user.email || undefined,
+        metadata: { user_id: ctx.user.id.toString(), item_type: 'subscription', affiliate_code: input.affiliateCode || '' },
+        line_items: [{ price: SUBSCRIPTION_PLANS[input.plan].priceId, quantity: 1 }],
+        mode: 'subscription',
+        allow_promotion_codes: true,
+        success_url: `${ctx.req.headers.origin}/dashboard`,
+        cancel_url: `${ctx.req.headers.origin}/pricing`,
+      });
+      return { url: session.url };
+    }),
+    history: protectedProcedure.query(({ ctx }) => db.getUserPurchases(ctx.user.id)),
+  }),
+  projects: router({
+    create: protectedProcedure.input(z.object({ name: z.string(), recipientVehicleId: z.number().optional(), engineId: z.number().optional() })).mutation(async ({ ctx, input }) => ({ id: await db.createSwapProject({ ...input, userId: ctx.user.id }) })),
+    list: protectedProcedure.query(({ ctx }) => db.getUserProjects(ctx.user.id)),
+  }),
+  chat: router({
+    createConversation: subscriberProcedure.input(z.object({ title: z.string().optional() })).mutation(async ({ ctx, input }) => ({ id: await db.createChatConversation({ ...input, userId: ctx.user.id }) })),
+    sendMessage: subscriberProcedure.input(z.object({ conversationId: z.number(), message: z.string() })).mutation(async ({ ctx, input }) => {
+      await db.createChatMessage({ conversationId: input.conversationId, role: 'user', content: input.message });
+      const messages = await db.getConversationMessages(input.conversationId);
+      const response = await invokeLLM({ messages: [{ role: 'system', content: 'You are an LS swap expert.' }, ...messages.map(m => ({ role: m.role, content: m.content }))] });
+      const content = typeof response.choices[0]?.message?.content === 'string' ? response.choices[0].message.content : '';
+      await db.createChatMessage({ conversationId: input.conversationId, role: 'assistant', content });
+      return { response: content };
+    }),
+  }),
+  affiliate: router({
+    signup: protectedProcedure.mutation(async ({ ctx }) => {
+      const code = `LS${ctx.user.id}${Date.now().toString(36)}`;
+      await db.upsertUser({ openId: ctx.user.openId, isAffiliate: true, affiliateCode: code });
+      return { code };
+    }),
+    dashboard: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user.isAffiliate) throw new TRPCError({ code: 'FORBIDDEN' });
+      return { commissions: await db.getAffiliateCommissions(ctx.user.id), earnings: await db.getAffiliateTotalEarnings(ctx.user.id), code: ctx.user.affiliateCode };
+    }),
+  }),
+  notifications: router({
+    list: protectedProcedure.query(({ ctx }) => db.getUserNotifications(ctx.user.id)),
+    unreadCount: protectedProcedure.query(({ ctx }) => db.getUnreadNotificationCount(ctx.user.id)),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
