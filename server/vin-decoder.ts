@@ -2,7 +2,20 @@ import axios from "axios";
 
 const NHTSA_API_BASE = "https://vpic.nhtsa.dot.gov/api";
 
-export interface VehicleSpec {
+export interface DrivetrainSpecs {
+  engine?: string;
+  engineDisplacement?: string;
+  engineCylinders?: string;
+  engineHP?: string;
+  transmissionSpeeds?: string;
+  rearAxle?: string;
+  wheelbase?: string;
+  tireSize?: string;
+  frontTireSize?: string;
+  rearTireSize?: string;
+}
+
+export interface VehicleSpec extends DrivetrainSpecs {
   vin?: string;
   year?: number;
   make?: string;
@@ -88,6 +101,18 @@ export async function decodeVIN(vin: string): Promise<VehicleSpec> {
     if (data.TransmissionStyle) {
       spec.transmission = data.TransmissionStyle;
     }
+
+    // Complete drivetrain specifications
+    spec.engine = data.EngineModel || data.EngineConfiguration || 'Unknown';
+    spec.engineDisplacement = data.DisplacementL ? `${data.DisplacementL}L` : data.DisplacementCC ? `${data.DisplacementCC}cc` : 'Unknown';
+    spec.engineCylinders = data.EngineCylinders || 'Unknown';
+    spec.engineHP = data.EngineHP || data.EngineBrakeHP || 'Unknown';
+    spec.transmissionSpeeds = data.TransmissionSpeeds || 'Unknown';
+    spec.rearAxle = data.AxleConfiguration || data.AxleRatio || 'Unknown';
+    spec.wheelbase = data.WheelBaseShort || data.WheelBaseLong || 'Unknown';
+    spec.tireSize = data.Wheels || 'Unknown';
+    spec.frontTireSize = data.WheelSizeFront || undefined;
+    spec.rearTireSize = data.WheelSizeRear || undefined;
 
     return spec;
   } catch (error: any) {

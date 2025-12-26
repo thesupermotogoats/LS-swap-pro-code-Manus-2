@@ -8,6 +8,8 @@ export interface GuideGenerationParams {
   targetEngine: Engine;
   userGoals?: string;
   budgetRange?: string;
+  customTransmission?: string;
+  customRearEnd?: string;
 }
 
 export interface GeneratedGuide {
@@ -32,10 +34,10 @@ export interface GeneratedGuide {
  * Generate comprehensive LS swap guide using AI and web-scraped data
  */
 export async function generateSwapGuide(params: GuideGenerationParams): Promise<GeneratedGuide> {
-  const { recipientVehicle, donorVehicle, targetEngine, userGoals, budgetRange } = params;
+  const { recipientVehicle, donorVehicle, targetEngine, userGoals, budgetRange, customTransmission, customRearEnd } = params;
 
   // Build comprehensive prompt with all available data
-  const prompt = buildGuidePrompt(recipientVehicle, donorVehicle, targetEngine, userGoals, budgetRange);
+  const prompt = buildGuidePrompt(recipientVehicle, donorVehicle, targetEngine, userGoals, budgetRange, customTransmission, customRearEnd);
 
   try {
     // Generate guide content using LLM with structured output
@@ -72,7 +74,7 @@ Always prioritize accuracy and detail to ensure mechanics have reliable informat
               estimatedTime: { type: "string", description: "Estimated time to complete (e.g., '40-60 hours')" },
               estimatedCost: { type: "string", description: "Estimated total cost range (e.g., '$5,000-$8,000')" },
               content: { type: "string", description: "Full guide content in markdown format with detailed step-by-step instructions" },
-              wiringInfo: { type: "string", description: "Detailed wiring harness information and diagrams" },
+              wiringInfo: { type: "string", description: "Detailed wiring harness information with pin-by-pin diagrams, wire colors, connector types, and repinning instructions if needed. Include ECU pinouts, sensor connections, and power/ground distribution." },
               technicalSpecs: {
                 type: "object",
                 description: "Technical specifications and compatibility notes",
@@ -132,7 +134,9 @@ function buildGuidePrompt(
   donorVehicle: VehicleSpec | undefined,
   targetEngine: Engine,
   userGoals?: string,
-  budgetRange?: string
+  budgetRange?: string,
+  customTransmission?: string,
+  customRearEnd?: string
 ): string {
   let prompt = `Generate a comprehensive LS engine swap guide with the following specifications:\n\n`;
 
@@ -172,11 +176,28 @@ function buildGuidePrompt(
   if (budgetRange) {
     prompt += `\n## Budget Range\n${budgetRange}\n`;
   }
+  
+  if (customTransmission) {
+    prompt += `\n## Custom Transmission Selection\n${customTransmission}\n`;
+    prompt += `Note: User has specified a custom transmission. Provide specific adapter and driveshaft requirements for this transmission.\n`;
+  }
+  
+  if (customRearEnd) {
+    prompt += `\n## Custom Rear End\n${customRearEnd}\n`;
+    prompt += `Note: User has specified a custom rear differential. Include compatibility notes and axle shaft requirements.\n`;
+  }
 
   prompt += `\n## Requirements\n`;
   prompt += `1. Provide a detailed, step-by-step guide that covers ALL aspects of the swap\n`;
   prompt += `2. Include specific part numbers and manufacturer recommendations where possible\n`;
-  prompt += `3. Detail wiring harness modifications and ECU/PCM requirements\n`;
+  prompt += `3. **CRITICAL**: Detail wiring harness modifications with PIN-BY-PIN diagrams showing:\n`;
+  prompt += `   - Exact wire colors for each connection\n`;
+  prompt += `   - Connector types and pin layouts\n`;
+  prompt += `   - ECU pinout diagrams with function labels\n`;
+  prompt += `   - Sensor wiring (O2, MAP, MAF, CKP, CMP, etc.) with color codes\n`;
+  prompt += `   - Power and ground distribution with wire gauge recommendations\n`;
+  prompt += `   - Repinning instructions if harness modifications are needed\n`;
+  prompt += `   - Integration with existing vehicle systems (gauges, accessories)\n`;
   prompt += `4. Explain engine mount fabrication or adapter requirements\n`;
   prompt += `5. Cover transmission compatibility and driveshaft modifications\n`;
   prompt += `6. Detail cooling system requirements and radiator sizing\n`;

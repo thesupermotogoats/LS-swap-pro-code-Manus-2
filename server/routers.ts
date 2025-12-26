@@ -51,13 +51,64 @@ export const appRouter = router({
     list: publicProcedure.query(() => db.getAllEngines()),
   }),
   guides: router({
-    generate: subscriberProcedure.input(z.object({ recipientVehicleId: z.number(), engineId: z.number() })).mutation(async ({ ctx, input }) => {
-      const vehicle = await db.getVehicleById(input.recipientVehicleId);
-      if (!vehicle || vehicle.userId !== ctx.user.id) throw new TRPCError({ code: 'NOT_FOUND' });
-      const engine = await db.getEngineById(input.engineId);
-      if (!engine) throw new TRPCError({ code: 'NOT_FOUND' });
-      const guide = await generateSwapGuide({ recipientVehicle: JSON.parse(vehicle.specifications || '{}'), targetEngine: engine });
-      const guideId = await db.createSwapGuide({ recipientVehicleId: input.recipientVehicleId, engineId: input.engineId, title: guide.title, description: guide.description, difficulty: guide.difficulty, estimatedTime: guide.estimatedTime, estimatedCost: guide.estimatedCost, content: guide.content, wiringInfo: guide.wiringInfo, technicalSpecs: JSON.stringify(guide.technicalSpecs), isPremium: true, isPublished: true, generatedBy: 'ai' });
+    generate: subscriberProcedure.input(z.object({ 
+      recipientVehicleId: z.number().optional(), 
+      engineId: z.number().optional(),
+      recipientVIN: z.string().optional(),
+      donorVIN: z.string().optional(),
+      customEngine: z.string().optional(),
+      customTransmission: z.string().optional(),
+      customRearEnd: z.string().optional(),
+      recipientSpecs: z.any().optional(),
+      donorSpecs: z.any().optional()
+    })).mutation(async ({ ctx, input }) => {
+      // Handle VIN-to-VIN generation or traditional vehicle/engine selection
+      let recipientSpecs = input.recipientSpecs;
+      let targetEngine: any = null;
+      
+      if (input.recipientVehicleId && input.engineId) {
+        // Traditional flow
+        const vehicle = await db.getVehicleById(input.recipientVehicleId);
+        if (!vehicle || vehicle.userId !== ctx.user.id) throw new TRPCError({ code: 'NOT_FOUND' });
+        recipientSpecs = JSON.parse(vehicle.specifications || '{}');
+        targetEngine = await db.getEngineById(input.engineId);
+        if (!targetEngine) throw new TRPCError({ code: 'NOT_FOUND' });
+      } else if (input.recipientSpecs) {
+        // VIN-to-VIN flow
+        recipientSpecs = input.recipientSpecs;
+        if (input.customEngine) {
+          const engines = await db.getAllEngines();
+          targetEngine = engines.find(e => e.name === input.customEngine) || engines[0];
+        } else if (input.donorSpecs) {
+          targetEngine = { name: input.donorSpecs.engine || 'LS Engine', displacement: input.donorSpecs.engineDisplacement || '5.3L', horsepower: input.donorSpecs.engineHP || '300HP' };
+        }
+      }
+      
+      if (!recipientSpecs) throw new TRPCError({ code: 'BAD_REQUEST', message: 'No vehicle specifications provided' });
+      
+      const guide = await generateSwapGuide({ 
+        recipientVehicle: recipientSpecs, 
+        targetEngine: targetEngine || { name: 'LS Engine', displacement: '5.3L', horsepower: '300HP' },
+        donorVehicle: input.donorSpecs,
+        customTransmission: input.customTransmission,
+        customRearEnd: input.customRearEnd
+      });
+      
+      const guideId = await db.createSwapGuide({ 
+        recipientVehicleId: input.recipientVehicleId || null, 
+        engineId: input.engineId || null, 
+        title: guide.title, 
+        description: guide.description, 
+        difficulty: guide.difficulty, 
+        estimatedTime: guide.estimatedTime, 
+        estimatedCost: guide.estimatedCost, 
+        content: guide.content, 
+        wiringInfo: guide.wiringInfo, 
+        technicalSpecs: JSON.stringify(guide.technicalSpecs), 
+        isPremium: true, 
+        isPublished: true, 
+        generatedBy: 'ai' 
+      });
       return { guideId, guide };
     }),
     getById: protectedProcedure.input(z.object({ id: z.number() })).query(async ({ ctx, input }) => {
