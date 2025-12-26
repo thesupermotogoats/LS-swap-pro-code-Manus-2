@@ -1,5 +1,5 @@
 @import "tw-animate-css";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Rajdhani:wght@500;600;700&family=Orbitron:wght@700;900&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 @theme inline {
@@ -8,29 +8,25 @@
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
   
-  /* Modern dark automotive theme */
-  --color-background: oklch(0.12 0.01 265);
+  --color-background: oklch(0.10 0.01 265);
   --color-foreground: oklch(0.98 0 0);
-  --color-card: oklch(0.16 0.01 265);
+  --color-card: oklch(0.14 0.015 265);
   --color-card-foreground: oklch(0.98 0 0);
-  --color-popover: oklch(0.16 0.01 265);
+  --color-popover: oklch(0.14 0.015 265);
   --color-popover-foreground: oklch(0.98 0 0);
-  
-  /* Vibrant orange accent for automotive feel */
-  --color-primary: oklch(0.65 0.22 35);
+  --color-primary: oklch(0.68 0.24 35);
   --color-primary-foreground: oklch(0.05 0 0);
-  
-  --color-secondary: oklch(0.20 0.02 265);
+  --color-secondary: oklch(0.18 0.02 265);
   --color-secondary-foreground: oklch(0.98 0 0);
-  --color-muted: oklch(0.20 0.02 265);
-  --color-muted-foreground: oklch(0.60 0.01 265);
-  --color-accent: oklch(0.65 0.22 35);
+  --color-muted: oklch(0.18 0.02 265);
+  --color-muted-foreground: oklch(0.58 0.01 265);
+  --color-accent: oklch(0.68 0.24 35);
   --color-accent-foreground: oklch(0.05 0 0);
   --color-destructive: oklch(0.55 0.22 25);
   --color-destructive-foreground: oklch(0.98 0 0);
-  --color-border: oklch(0.25 0.02 265);
-  --color-input: oklch(0.25 0.02 265);
-  --color-ring: oklch(0.65 0.22 35);
+  --color-border: oklch(0.22 0.02 265);
+  --color-input: oklch(0.22 0.02 265);
+  --color-ring: oklch(0.68 0.24 35);
 }
 
 @layer base {
@@ -39,6 +35,7 @@
   body { 
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -72,18 +69,94 @@
   .flex { min-width: 0; min-height: 0; }
 }
 
-/* Custom automotive styling */
+/* Advanced Visual Effects */
 .hero-gradient {
-  background: linear-gradient(135deg, oklch(0.12 0.01 265) 0%, oklch(0.18 0.02 265) 100%);
+  background: radial-gradient(circle at 20% 50%, oklch(0.15 0.03 35) 0%, oklch(0.10 0.01 265) 50%);
+}
+
+.mesh-gradient {
+  background-image: 
+    radial-gradient(at 0% 0%, oklch(0.20 0.04 35) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, oklch(0.18 0.03 265) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, oklch(0.20 0.04 35) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, oklch(0.18 0.03 265) 0px, transparent 50%);
 }
 
 .glow-effect {
-  box-shadow: 0 0 30px rgba(255, 136, 0, 0.3);
+  box-shadow: 
+    0 0 20px rgba(255, 136, 0, 0.3),
+    0 0 40px rgba(255, 136, 0, 0.15),
+    0 4px 20px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.glow-effect:hover {
+  box-shadow: 
+    0 0 30px rgba(255, 136, 0, 0.5),
+    0 0 60px rgba(255, 136, 0, 0.25),
+    0 8px 30px rgba(0, 0, 0, 0.4);
+  transform: translateY(-2px);
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, oklch(0.75 0.22 35) 0%, oklch(0.85 0.18 45) 100%);
+  background: linear-gradient(135deg, oklch(0.78 0.24 35) 0%, oklch(0.88 0.18 45) 50%, oklch(0.78 0.24 35) 100%);
+  background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: 200% center; }
+}
+
+.glass-card {
+  background: linear-gradient(135deg, oklch(0.16 0.02 265 / 0.8) 0%, oklch(0.14 0.015 265 / 0.6) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid oklch(0.25 0.02 265 / 0.5);
+}
+
+.glass-card:hover {
+  background: linear-gradient(135deg, oklch(0.18 0.02 265 / 0.9) 0%, oklch(0.16 0.015 265 / 0.7) 100%);
+  border-color: oklch(0.68 0.24 35 / 0.4);
+}
+
+.feature-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, oklch(0.68 0.24 35 / 0.1), transparent);
+  transition: left 0.5s ease;
+}
+
+.feature-card:hover::before {
+  left: 100%;
+}
+
+.stat-number {
+  font-family: 'Orbitron', 'Rajdhani', monospace;
+  font-weight: 900;
+  text-shadow: 0 0 20px oklch(0.68 0.24 35 / 0.5);
+}
+
+.parallax-image {
+  transition: transform 0.3s ease-out;
+}
+
+.parallax-image:hover {
+  transform: scale(1.05);
+}
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, oklch(0.68 0.24 35 / 0.5), transparent);
 }
