@@ -13,7 +13,10 @@ import { invokeLLM } from "./_core/llm";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2025-12-15.clover" });
 
+// Owner (admin) gets full access to all features for testing
 const subscriberProcedure = protectedProcedure.use(({ ctx, next }) => {
+  // Admin/Owner bypass - full access for testing all functions
+  if (ctx.user.role === 'admin') return next({ ctx });
   if (ctx.user.subscriptionStatus !== 'active') throw new TRPCError({ code: 'FORBIDDEN', message: 'Subscription required' });
   return next({ ctx });
 });

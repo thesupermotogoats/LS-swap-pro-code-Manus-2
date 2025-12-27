@@ -64,8 +64,10 @@ export async function decodeVIN(vin: string): Promise<VehicleSpec> {
 
     const data = response.data.Results[0];
 
-    // Check for API errors
-    if (data.ErrorCode && data.ErrorCode !== "0") {
+    // Check for API errors - only fail on critical errors, not minor ones
+    // ErrorCode 0 = no error, other codes may still have valid data
+    const criticalErrorCodes = ['6', '7', '8']; // Only fail on truly invalid VINs
+    if (data.ErrorCode && criticalErrorCodes.some(c => data.ErrorCode.includes(c)) && !data.Make) {
       return {
         errorCode: data.ErrorCode,
         errorText: data.ErrorText || "Unknown error from NHTSA API"

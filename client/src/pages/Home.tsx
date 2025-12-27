@@ -1,210 +1,580 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { getLoginUrl } from "@/const";
 import { Link } from "wouter";
-import { Wrench, Zap, BookOpen, MessageSquare, CheckCircle2, ArrowRight, Gauge, Shield, Users2, Sparkles, Menu } from "lucide-react";
+import { getLoginUrl } from "@/const";
+import { 
+  Wrench, Zap, Shield, ChevronRight, Gauge, 
+  Cable, ArrowRight, CheckCircle2,
+  Cpu, Settings, Database, Menu, X
+} from "lucide-react";
 import { useState } from "react";
 
 export default function Home() {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Animated mesh background */}
-      <div className="fixed inset-0 mesh-gradient opacity-50 pointer-events-none"></div>
-      
-      {/* Modern Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/40 glass-card">
-        <div className="container flex h-16 md:h-20 items-center justify-between">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0d0d0d', color: '#f2f2f2' }}>
+      {/* Navigation */}
+      <header style={{ 
+        position: 'fixed', 
+        top: 0, 
+        left: 0, 
+        right: 0, 
+        zIndex: 50, 
+        backgroundColor: 'rgba(13,13,13,0.95)', 
+        backdropFilter: 'blur(12px)',
+        borderBottom: '1px solid rgba(255,255,255,0.1)'
+      }}>
+        {/* GM Racing Stripe */}
+        <div style={{ 
+          height: '4px', 
+          background: 'linear-gradient(90deg, #c41e3a 0%, #ff6b35 50%, #c41e3a 100%)' 
+        }} />
+        
+        <div style={{ 
+          maxWidth: '1280px', 
+          margin: '0 auto', 
+          padding: '0 1rem',
+          display: 'flex',
+          height: '72px',
+          alignItems: 'center',
+          justifyContent: 'space-between'
+        }}>
           <Link href="/">
-            <a className="flex items-center gap-2 md:gap-3 group">
-              <div className="relative">
-                <Wrench className="h-7 w-7 md:h-9 md:w-9 text-primary transition-transform group-hover:rotate-12" />
-                <div className="absolute inset-0 blur-xl bg-primary/30 group-hover:bg-primary/50 transition-all"></div>
+            <a style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: 'inherit' }}>
+              <div style={{ 
+                width: '48px', 
+                height: '48px', 
+                borderRadius: '10px', 
+                background: 'linear-gradient(135deg, #c41e3a 0%, #a01830 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 20px rgba(196,30,58,0.4)'
+              }}>
+                <Wrench style={{ width: '24px', height: '24px', color: 'white' }} />
               </div>
-              <span className="text-lg md:text-2xl font-bold tracking-tight">LS SWAP <span className="text-gradient">PRO</span></span>
+              <span style={{ 
+                fontSize: '1.5rem', 
+                fontFamily: "'Bebas Neue', sans-serif",
+                letterSpacing: '0.05em'
+              }}>
+                LS SWAP <span style={{ color: '#c41e3a' }}>PRO</span>
+              </span>
             </a>
           </Link>
           
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <Link href="/pricing"><a className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Pricing</a></Link>
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex md:items-center md:gap-8">
+            <Link href="/pricing">
+              <a style={{ 
+                fontSize: '0.875rem', 
+                fontWeight: 600, 
+                letterSpacing: '0.1em',
+                color: '#999',
+                textDecoration: 'none',
+                transition: 'color 0.2s'
+              }}>PRICING</a>
+            </Link>
+            <Link href="/dashboard">
+              <a style={{ 
+                fontSize: '0.875rem', 
+                fontWeight: 600, 
+                letterSpacing: '0.1em',
+                color: '#999',
+                textDecoration: 'none'
+              }}>DASHBOARD</a>
+            </Link>
             {isAuthenticated ? (
-              <Button size="lg" asChild className="glow-effect"><Link href="/dashboard">Dashboard</Link></Button>
+              <Link href="/generate">
+                <Button className="glow-effect" style={{ letterSpacing: '0.05em' }}>GENERATE GUIDE</Button>
+              </Link>
             ) : (
-              <Button size="lg" asChild className="glow-effect"><a href={getLoginUrl()}>Get Started</a></Button>
+              <a href={getLoginUrl()}>
+                <Button className="glow-effect" style={{ letterSpacing: '0.05em' }}>GET STARTED</Button>
+              </a>
             )}
           </nav>
           
           {/* Mobile Menu Button */}
-          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden p-2">
-            <Menu className="h-6 w-6 text-foreground" />
+          <button 
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
+            className="md:hidden"
+            style={{ padding: '8px', background: 'transparent', border: 'none', color: 'white', cursor: 'pointer' }}
+          >
+            {mobileMenuOpen ? <X style={{ width: '24px', height: '24px' }} /> : <Menu style={{ width: '24px', height: '24px' }} />}
           </button>
         </div>
         
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-border/40 glass-card">
-            <div className="container py-4 space-y-3">
-              <Link href="/pricing"><a className="block py-2 text-sm font-medium text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>Pricing</a></Link>
-              {isAuthenticated ? (
-                <Button asChild className="w-full glow-effect" onClick={() => setMobileMenuOpen(false)}><Link href="/dashboard">Dashboard</Link></Button>
-              ) : (
-                <Button asChild className="w-full glow-effect" onClick={() => setMobileMenuOpen(false)}><a href={getLoginUrl()}>Get Started</a></Button>
-              )}
-            </div>
+          <div style={{ 
+            borderTop: '1px solid rgba(255,255,255,0.1)', 
+            backgroundColor: '#1a1a1a',
+            padding: '1rem'
+          }} className="md:hidden">
+            <Link href="/pricing">
+              <a style={{ display: 'block', padding: '12px 0', fontWeight: 600, letterSpacing: '0.1em', textDecoration: 'none', color: 'white' }} onClick={() => setMobileMenuOpen(false)}>PRICING</a>
+            </Link>
+            <Link href="/dashboard">
+              <a style={{ display: 'block', padding: '12px 0', fontWeight: 600, letterSpacing: '0.1em', textDecoration: 'none', color: 'white' }} onClick={() => setMobileMenuOpen(false)}>DASHBOARD</a>
+            </Link>
+            {isAuthenticated ? (
+              <Link href="/generate">
+                <Button className="glow-effect" style={{ width: '100%', marginTop: '8px' }} onClick={() => setMobileMenuOpen(false)}>GENERATE GUIDE</Button>
+              </Link>
+            ) : (
+              <a href={getLoginUrl()}>
+                <Button className="glow-effect" style={{ width: '100%', marginTop: '8px' }}>GET STARTED</Button>
+              </a>
+            )}
           </div>
         )}
       </header>
 
-      {/* Hero Section with Image */}
-      <section className="relative pt-24 md:pt-40 pb-16 md:pb-32 overflow-hidden">
-        <div className="absolute inset-0 hero-gradient"></div>
-        <div className="absolute inset-0 opacity-20" style={{backgroundImage: 'url(/images/ls-swap-workshop.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.4) contrast(1.2)'}}></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
-        <div className="container relative z-10">
-          <div className="max-w-5xl mx-auto text-center px-4">
-            <div className="inline-flex items-center gap-2 px-4 md:px-5 py-1.5 md:py-2 mb-6 md:mb-8 rounded-full glass-card text-xs md:text-sm">
-              <Sparkles className="h-3 w-3 md:h-4 md:w-4 text-primary" />
-              <span className="font-semibold text-primary">AI-Powered Professional Platform</span>
+      {/* Hero Section */}
+      <section style={{ 
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        paddingTop: '80px',
+        position: 'relative',
+        background: 'linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 50%, #0d0d0d 100%)'
+      }}>
+        {/* Background Glow */}
+        <div style={{ 
+          position: 'absolute', 
+          top: '20%', 
+          left: '10%', 
+          width: '400px', 
+          height: '400px', 
+          background: 'radial-gradient(circle, rgba(196,30,58,0.15) 0%, transparent 70%)',
+          filter: 'blur(60px)',
+          pointerEvents: 'none'
+        }} />
+        <div style={{ 
+          position: 'absolute', 
+          bottom: '20%', 
+          right: '10%', 
+          width: '400px', 
+          height: '400px', 
+          background: 'radial-gradient(circle, rgba(255,107,53,0.1) 0%, transparent 70%)',
+          filter: 'blur(60px)',
+          pointerEvents: 'none'
+        }} />
+        
+        <div style={{ 
+          maxWidth: '1280px', 
+          margin: '0 auto', 
+          padding: '3rem 1rem',
+          position: 'relative',
+          zIndex: 10,
+          width: '100%'
+        }}>
+          <div style={{ maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}>
+            {/* Badge */}
+            <div style={{ 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '8px',
+              padding: '8px 16px',
+              background: 'rgba(196,30,58,0.1)',
+              border: '1px solid rgba(196,30,58,0.3)',
+              borderRadius: '50px',
+              marginBottom: '2rem'
+            }}>
+              <Gauge style={{ width: '16px', height: '16px', color: '#c41e3a' }} />
+              <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#c41e3a', letterSpacing: '0.15em' }}>
+                PROFESSIONAL LS SWAP PLATFORM
+              </span>
             </div>
-            <h1 className="text-4xl md:text-6xl lg:text-8xl font-black mb-6 md:mb-8 leading-tight">
-              Master Your<br/>
-              <span className="text-gradient">LS Engine Swap</span>
+            
+            {/* Main Headline */}
+            <h1 style={{ 
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 'clamp(3rem, 10vw, 6rem)',
+              lineHeight: 1,
+              marginBottom: '1.5rem',
+              letterSpacing: '0.02em'
+            }}>
+              <span style={{ display: 'block' }}>MASTER YOUR</span>
+              <span style={{ 
+                display: 'block',
+                background: 'linear-gradient(135deg, #c41e3a 0%, #ff6b35 50%, #c41e3a 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text'
+              }}>LS ENGINE SWAP</span>
             </h1>
-            <p className="text-base md:text-xl lg:text-2xl text-muted-foreground mb-8 md:mb-12 leading-relaxed max-w-3xl mx-auto">
-              Generate custom swap guides with NHTSA precision in minutes. Professional-grade instructions, wiring diagrams, and parts lists powered by AI.
+            
+            <p style={{ 
+              fontSize: 'clamp(1rem, 2vw, 1.25rem)',
+              color: '#999',
+              marginBottom: '2.5rem',
+              maxWidth: '700px',
+              margin: '0 auto 2.5rem',
+              lineHeight: 1.7
+            }}>
+              Generate custom swap guides with <span style={{ color: '#c41e3a', fontWeight: 600 }}>NHTSA VIN precision</span>. 
+              Professional-grade instructions, wiring diagrams with pin colors, and complete parts lists powered by AI.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center">
+            
+            {/* CTA Buttons */}
+            <div style={{ 
+              display: 'flex', 
+              flexDirection: 'column',
+              gap: '1rem',
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginBottom: '3rem'
+            }} className="sm:flex-row">
               {isAuthenticated ? (
-                <Button size="lg" className="text-base md:text-lg px-8 md:px-10 h-12 md:h-16 glow-effect group w-full sm:w-auto" asChild>
-                  <Link href="/dashboard">
-                    Open Dashboard <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </Button>
+                <Link href="/generate">
+                  <Button size="lg" className="glow-effect" style={{ 
+                    padding: '1.25rem 2.5rem', 
+                    fontSize: '1rem',
+                    letterSpacing: '0.05em',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px'
+                  }}>
+                    GENERATE SWAP GUIDE
+                    <ArrowRight style={{ width: '20px', height: '20px' }} />
+                  </Button>
+                </Link>
               ) : (
-                <>
-                  <Button size="lg" className="text-base md:text-lg px-8 md:px-10 h-12 md:h-16 glow-effect group w-full sm:w-auto" asChild>
-                    <a href={getLoginUrl()}>
-                      Start Free Trial <ArrowRight className="ml-2 h-5 w-5 md:h-6 md:w-6 group-hover:translate-x-1 transition-transform" />
-                    </a>
+                <a href={getLoginUrl()}>
+                  <Button size="lg" className="glow-effect" style={{ 
+                    padding: '1.25rem 2.5rem', 
+                    fontSize: '1rem',
+                    letterSpacing: '0.05em',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px'
+                  }}>
+                    START FREE
+                    <ArrowRight style={{ width: '20px', height: '20px' }} />
                   </Button>
-                  <Button size="lg" variant="outline" className="text-base md:text-lg px-8 md:px-10 h-12 md:h-16 border-2 glass-card w-full sm:w-auto" asChild>
-                    <Link href="/pricing">View Pricing</Link>
-                  </Button>
-                </>
+                </a>
               )}
+              <Link href="/pricing">
+                <Button variant="outline" size="lg" style={{ 
+                  padding: '1.25rem 2.5rem', 
+                  fontSize: '1rem',
+                  letterSpacing: '0.05em',
+                  border: '2px solid rgba(255,255,255,0.2)',
+                  background: 'transparent',
+                  color: 'white'
+                }}>
+                  VIEW PLANS
+                </Button>
+              </Link>
             </div>
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-10 mt-8 md:mt-14 text-xs md:text-sm text-muted-foreground justify-center">
-              <div className="flex items-center gap-2 justify-center"><CheckCircle2 className="h-4 w-4 md:h-5 md:w-5 text-primary" /> No credit card required</div>
-              <div className="flex items-center gap-2 justify-center"><CheckCircle2 className="h-4 w-4 md:h-5 md:w-5 text-primary" /> Cancel anytime</div>
-              <div className="flex items-center gap-2 justify-center"><CheckCircle2 className="h-4 w-4 md:h-5 md:w-5 text-primary" /> 24/7 AI support</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Bar with Animation */}
-      <section className="relative py-8 md:py-16 border-y border-border/40 glass-card">
-        <div className="container">
-          <div className="grid grid-cols-3 gap-4 md:gap-12">
-            {[
-              { label: 'Active Users', value: '2,500+' },
-              { label: 'Guides Generated', value: '15,000+' },
-              { label: 'Success Rate', value: '98%' }
-            ].map(stat => (
-              <div key={stat.label} className="text-center group">
-                <div className="stat-number text-2xl md:text-4xl lg:text-5xl font-black text-primary mb-1 md:mb-3 group-hover:scale-110 transition-transform">{stat.value}</div>
-                <div className="text-xs md:text-sm text-muted-foreground uppercase tracking-wider font-semibold">{stat.label}</div>
+            
+            {/* Trust Indicators */}
+            <div style={{ 
+              display: 'flex', 
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: '2rem',
+              fontSize: '0.875rem',
+              color: '#777'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CheckCircle2 style={{ width: '18px', height: '18px', color: '#c41e3a' }} />
+                <span>No Credit Card Required</span>
               </div>
-            ))}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CheckCircle2 style={{ width: '18px', height: '18px', color: '#c41e3a' }} />
+                <span>Cancel Anytime</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CheckCircle2 style={{ width: '18px', height: '18px', color: '#c41e3a' }} />
+                <span>24/7 AI Support</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Features Grid with Enhanced Cards */}
-      <section className="relative py-16 md:py-32">
-        <div className="container">
-          <div className="text-center mb-12 md:mb-20">
-            <h2 className="text-3xl md:text-5xl lg:text-6xl font-black mb-4 md:mb-6">Everything You Need</h2>
-            <p className="text-lg md:text-xl lg:text-2xl text-muted-foreground">Professional tools for professional results</p>
+      {/* Stats Section */}
+      <section style={{ 
+        padding: '4rem 0',
+        borderTop: '1px solid rgba(255,255,255,0.1)',
+        borderBottom: '1px solid rgba(255,255,255,0.1)',
+        background: 'rgba(26,26,26,0.5)'
+      }}>
+        <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 1rem' }}>
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(2, 1fr)',
+            gap: '2rem'
+          }} className="md:grid-cols-4">
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ 
+                fontFamily: "'Bebas Neue', sans-serif",
+                fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
+                color: '#c41e3a',
+                textShadow: '0 0 30px rgba(196,30,58,0.5)'
+              }}>2,500+</div>
+              <div style={{ fontSize: '0.875rem', color: '#777', letterSpacing: '0.1em' }}>ACTIVE USERS</div>
+            </div>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ 
+                fontFamily: "'Bebas Neue', sans-serif",
+                fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
+                color: '#c41e3a',
+                textShadow: '0 0 30px rgba(196,30,58,0.5)'
+              }}>15,000+</div>
+              <div style={{ fontSize: '0.875rem', color: '#777', letterSpacing: '0.1em' }}>GUIDES GENERATED</div>
+            </div>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ 
+                fontFamily: "'Bebas Neue', sans-serif",
+                fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
+                color: '#ff6b35',
+                textShadow: '0 0 30px rgba(255,107,53,0.5)'
+              }}>98%</div>
+              <div style={{ fontSize: '0.875rem', color: '#777', letterSpacing: '0.1em' }}>SUCCESS RATE</div>
+            </div>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ 
+                fontFamily: "'Bebas Neue', sans-serif",
+                fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
+                color: '#ff6b35',
+                textShadow: '0 0 30px rgba(255,107,53,0.5)'
+              }}>50+</div>
+              <div style={{ fontSize: '0.875rem', color: '#777', letterSpacing: '0.1em' }}>LS/VORTEC ENGINES</div>
+            </div>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section style={{ padding: '5rem 0' }}>
+        <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 1rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <h2 style={{ 
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 'clamp(2rem, 4vw, 3rem)',
+              marginBottom: '1rem',
+              letterSpacing: '0.05em'
+            }}>EVERYTHING YOU NEED</h2>
+            <p style={{ fontSize: '1.125rem', color: '#777' }}>Professional tools for professional results</p>
+          </div>
+          
+          <div style={{ 
+            display: 'grid',
+            gridTemplateColumns: 'repeat(1, 1fr)',
+            gap: '1.5rem'
+          }} className="md:grid-cols-2 lg:grid-cols-3">
+            {/* Feature Cards */}
             {[
-              { icon: Zap, title: 'VIN Decoder', desc: 'NHTSA database integration for instant vehicle specs and compatibility analysis with real-time validation' },
-              { icon: BookOpen, title: 'AI Guide Generation', desc: 'Custom step-by-step instructions with wiring diagrams, torque specifications, and detailed part numbers' },
-              { icon: MessageSquare, title: 'Expert Chat', desc: '24/7 AI assistant trained on thousands of successful LS swaps for personalized recommendations' },
-              { icon: Gauge, title: 'Performance Tracking', desc: 'Monitor your swap progress, track parts installation, and manage project timelines effectively' },
-              { icon: Shield, title: 'Verified Parts', desc: 'Curated parts database with affiliate links, compatibility charts, and trusted supplier recommendations' },
-              { icon: Users2, title: 'Affiliate Program', desc: 'Earn 20% commission on every subscription you refer with detailed analytics and monthly payouts' }
-            ].map(feature => (
-              <Card key={feature.title} className="p-6 md:p-10 glass-card feature-card group cursor-pointer">
-                <div className="relative z-10">
-                  <feature.icon className="h-10 w-10 md:h-14 md:w-14 text-primary mb-4 md:mb-6 group-hover:scale-110 transition-transform" />
-                  <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4">{feature.title}</h3>
-                  <p className="text-sm md:text-base text-muted-foreground leading-relaxed">{feature.desc}</p>
+              { icon: Zap, title: 'VIN DECODER', desc: 'Instant NHTSA vPIC API integration decodes complete vehicle specs including engine, transmission, rear end, wheels, and tires.', color: '#c41e3a' },
+              { icon: Cable, title: 'WIRING DIAGRAMS', desc: 'Pin-by-pin wiring diagrams with exact wire colors, connector types, ECU pinouts, and repinning instructions.', color: '#ff6b35' },
+              { icon: Cpu, title: 'AI-POWERED', desc: 'Advanced AI generates comprehensive guides with step-by-step instructions tailored to your specific vehicle combination.', color: '#c41e3a' },
+              { icon: Settings, title: 'CUSTOM OPTIONS', desc: 'Choose factory decoded parts or select custom engine, transmission, and rear end combinations for your build.', color: '#ff6b35' },
+              { icon: Database, title: 'PARTS DATABASE', desc: 'Complete parts lists with compatibility charts, estimated costs, and affiliate links to purchase directly.', color: '#c41e3a' },
+              { icon: Shield, title: 'EXPERT ACCURACY', desc: 'Guides built on real-world swap experience with torque specs, safety warnings, and troubleshooting tips.', color: '#ff6b35' }
+            ].map((feature, i) => (
+              <Card key={i} style={{ 
+                padding: '2rem',
+                background: 'linear-gradient(180deg, rgba(26,26,26,0.8) 0%, rgba(13,13,13,0.9) 100%)',
+                border: '1px solid rgba(255,255,255,0.1)',
+                borderRadius: '12px',
+                transition: 'all 0.3s ease'
+              }} className="feature-card">
+                <div style={{ 
+                  width: '56px', 
+                  height: '56px', 
+                  borderRadius: '12px',
+                  background: `${feature.color}20`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: '1.5rem'
+                }}>
+                  <feature.icon style={{ width: '28px', height: '28px', color: feature.color }} />
                 </div>
+                <h3 style={{ 
+                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontSize: '1.5rem',
+                  marginBottom: '0.75rem',
+                  letterSpacing: '0.05em'
+                }}>{feature.title}</h3>
+                <p style={{ color: '#999', lineHeight: 1.6 }}>{feature.desc}</p>
               </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Image Showcase Section */}
-      <section className="relative py-16 md:py-32 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent"></div>
-        <div className="container">
-          <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-            <div className="order-2 md:order-1">
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-black mb-4 md:mb-6">Built by Mechanics,<br/>for Mechanics</h2>
-              <p className="text-base md:text-lg lg:text-xl text-muted-foreground mb-6 md:mb-8 leading-relaxed">
-                Every guide is generated using real-world data from successful swaps, manufacturer specifications, and community expertise. No guesswork, just precision.
-              </p>
-              <ul className="space-y-3 md:space-y-4">
-                {['Detailed wiring harness diagrams', 'Engine mount specifications', 'ECU programming guides', 'Transmission compatibility charts'].map(item => (
-                  <li key={item} className="flex items-center gap-3 text-sm md:text-base lg:text-lg">
-                    <CheckCircle2 className="h-5 w-5 md:h-6 md:w-6 text-primary flex-shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="relative order-1 md:order-2">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-2xl blur-3xl"></div>
-              <img src="/images/engine-work.jpg" alt="LS Engine" className="relative rounded-2xl shadow-2xl parallax-image w-full" />
-            </div>
+      {/* How It Works */}
+      <section style={{ 
+        padding: '5rem 0',
+        background: 'rgba(26,26,26,0.3)',
+        borderTop: '1px solid rgba(255,255,255,0.1)',
+        borderBottom: '1px solid rgba(255,255,255,0.1)'
+      }}>
+        <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 1rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <h2 style={{ 
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 'clamp(2rem, 4vw, 3rem)',
+              marginBottom: '1rem',
+              letterSpacing: '0.05em'
+            }}>HOW IT WORKS</h2>
+            <p style={{ fontSize: '1.125rem', color: '#777' }}>Three simple steps to your custom swap guide</p>
+          </div>
+          
+          <div style={{ 
+            display: 'grid',
+            gridTemplateColumns: 'repeat(1, 1fr)',
+            gap: '3rem',
+            maxWidth: '900px',
+            margin: '0 auto'
+          }} className="md:grid-cols-3">
+            {[
+              { num: '1', title: 'ENTER VIN NUMBERS', desc: 'Input your recipient and donor vehicle VINs for automatic decoding', color: '#c41e3a' },
+              { num: '2', title: 'CUSTOMIZE OPTIONS', desc: 'Choose factory parts or select custom drivetrain components', color: '#ff6b35' },
+              { num: '3', title: 'GENERATE GUIDE', desc: 'Get your comprehensive swap guide with wiring diagrams instantly', color: '#c41e3a' }
+            ].map((step, i) => (
+              <div key={i} style={{ textAlign: 'center' }}>
+                <div style={{ 
+                  width: '80px',
+                  height: '80px',
+                  borderRadius: '50%',
+                  background: `${step.color}20`,
+                  border: `2px solid ${step.color}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 1.5rem'
+                }}>
+                  <span style={{ 
+                    fontFamily: "'Bebas Neue', sans-serif",
+                    fontSize: '2rem',
+                    color: step.color
+                  }}>{step.num}</span>
+                </div>
+                <h3 style={{ 
+                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontSize: '1.25rem',
+                  marginBottom: '0.75rem',
+                  letterSpacing: '0.05em'
+                }}>{step.title}</h3>
+                <p style={{ color: '#999' }}>{step.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="relative py-16 md:py-32 overflow-hidden">
-        <div className="absolute inset-0 hero-gradient"></div>
-        <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'url(/images/modern-garage.jpg)', backgroundSize: 'cover', backgroundPosition: 'center'}}></div>
-        <div className="container relative z-10 text-center">
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-black mb-6 md:mb-8">Ready to Start Your Swap?</h2>
-          <p className="text-base md:text-xl lg:text-2xl text-muted-foreground mb-8 md:mb-12 max-w-3xl mx-auto px-4">
-            Join thousands of mechanics who trust LS Swap Pro for their engine conversions
+      <section style={{ padding: '5rem 0', position: 'relative' }}>
+        <div style={{ 
+          position: 'absolute',
+          inset: 0,
+          background: 'linear-gradient(135deg, rgba(196,30,58,0.1) 0%, transparent 50%, rgba(255,107,53,0.1) 100%)'
+        }} />
+        <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 1rem', position: 'relative', zIndex: 10, textAlign: 'center' }}>
+          <h2 style={{ 
+            fontFamily: "'Bebas Neue', sans-serif",
+            fontSize: 'clamp(2rem, 4vw, 3rem)',
+            marginBottom: '1.5rem',
+            letterSpacing: '0.05em'
+          }}>READY TO START YOUR SWAP?</h2>
+          <p style={{ fontSize: '1.125rem', color: '#999', marginBottom: '2.5rem' }}>
+            Join thousands of mechanics who trust LS Swap Pro for accurate, time-saving swap guides.
           </p>
-          <Button size="lg" className="text-base md:text-lg lg:text-xl px-10 md:px-14 h-14 md:h-20 glow-effect group w-full sm:w-auto" asChild>
-            <Link href="/pricing">
-              Get Started Now <ArrowRight className="ml-2 md:ml-3 h-5 w-5 md:h-7 md:w-7 group-hover:translate-x-1 transition-transform" />
+          {isAuthenticated ? (
+            <Link href="/generate">
+              <Button size="lg" className="glow-effect" style={{ 
+                padding: '1.25rem 3rem', 
+                fontSize: '1rem',
+                letterSpacing: '0.05em'
+              }}>
+                GENERATE YOUR GUIDE
+              </Button>
             </Link>
-          </Button>
+          ) : (
+            <a href={getLoginUrl()}>
+              <Button size="lg" className="glow-effect" style={{ 
+                padding: '1.25rem 3rem', 
+                fontSize: '1rem',
+                letterSpacing: '0.05em'
+              }}>
+                GET STARTED FREE
+              </Button>
+            </a>
+          )}
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="relative border-t border-border/40 py-8 md:py-16 glass-card">
-        <div className="container">
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-2 md:gap-3">
-              <Wrench className="h-5 w-5 md:h-7 md:w-7 text-primary" />
-              <span className="text-base md:text-xl font-bold">LS SWAP <span className="text-primary">PRO</span></span>
+      <footer style={{ 
+        padding: '4rem 0 2rem',
+        borderTop: '1px solid rgba(255,255,255,0.1)',
+        background: 'rgba(26,26,26,0.5)'
+      }}>
+        <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 1rem' }}>
+          <div style={{ 
+            display: 'grid',
+            gridTemplateColumns: 'repeat(1, 1fr)',
+            gap: '2rem',
+            marginBottom: '3rem'
+          }} className="md:grid-cols-4">
+            <div style={{ gridColumn: 'span 2' }} className="md:col-span-2">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1rem' }}>
+                <div style={{ 
+                  width: '40px', 
+                  height: '40px', 
+                  borderRadius: '8px', 
+                  background: 'linear-gradient(135deg, #c41e3a 0%, #a01830 100%)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}>
+                  <Wrench style={{ width: '20px', height: '20px', color: 'white' }} />
+                </div>
+                <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.25rem', letterSpacing: '0.05em' }}>
+                  LS SWAP <span style={{ color: '#c41e3a' }}>PRO</span>
+                </span>
+              </div>
+              <p style={{ color: '#777', maxWidth: '400px', lineHeight: 1.6 }}>
+                Professional LS engine swap guides powered by AI. Generate comprehensive instructions with wiring diagrams for any vehicle combination.
+              </p>
             </div>
-            <p className="text-xs md:text-sm text-muted-foreground text-center">&copy; 2025 LS Swap Pro. All rights reserved.</p>
+            
+            <div>
+              <h4 style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.1em', marginBottom: '1rem' }}>QUICK LINKS</h4>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                <li style={{ marginBottom: '0.5rem' }}><Link href="/pricing"><a style={{ color: '#777', textDecoration: 'none' }}>Pricing</a></Link></li>
+                <li style={{ marginBottom: '0.5rem' }}><Link href="/dashboard"><a style={{ color: '#777', textDecoration: 'none' }}>Dashboard</a></Link></li>
+                <li style={{ marginBottom: '0.5rem' }}><Link href="/generate"><a style={{ color: '#777', textDecoration: 'none' }}>Generate Guide</a></Link></li>
+              </ul>
+            </div>
+            
+            <div>
+              <h4 style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.1em', marginBottom: '1rem' }}>SUPPORT</h4>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                <li style={{ marginBottom: '0.5rem' }}><a href="#" style={{ color: '#777', textDecoration: 'none' }}>Help Center</a></li>
+                <li style={{ marginBottom: '0.5rem' }}><a href="#" style={{ color: '#777', textDecoration: 'none' }}>Contact Us</a></li>
+                <li style={{ marginBottom: '0.5rem' }}><a href="#" style={{ color: '#777', textDecoration: 'none' }}>Terms of Service</a></li>
+              </ul>
+            </div>
+          </div>
+          
+          <div style={{ 
+            height: '2px',
+            background: 'linear-gradient(90deg, transparent, #c41e3a 20%, #ff6b35 50%, #c41e3a 80%, transparent)',
+            marginBottom: '2rem'
+          }} />
+          
+          <div style={{ textAlign: 'center', fontSize: '0.875rem', color: '#666' }}>
+            <p>&copy; {new Date().getFullYear()} LS Swap Pro. All rights reserved.</p>
           </div>
         </div>
       </footer>
