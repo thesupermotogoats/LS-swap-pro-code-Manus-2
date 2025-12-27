@@ -33,9 +33,22 @@
 @layer base {
   * { @apply border-border; }
   
+  html {
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+  
   body { 
     @apply bg-background text-foreground antialiased;
     font-family: 'Barlow', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    width: 100%;
+    min-height: 100vh;
+  }
+  
+  #root {
+    width: 100%;
+    min-height: 100vh;
     overflow-x: hidden;
   }
   
@@ -329,4 +342,126 @@ a:hover {
 /* Grey Steel Background */
 .steel-bg {
   background: linear-gradient(180deg, oklch(0.18 0.005 0) 0%, oklch(0.12 0.005 0) 100%);
+}
+
+
+/* Radio Button Styling - FIXED visibility */
+input[type="radio"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 20px !important;
+  height: 20px !important;
+  border: 2px solid oklch(0.50 0.01 0) !important;
+  border-radius: 50% !important;
+  background-color: oklch(0.15 0.005 0) !important;
+  cursor: pointer !important;
+  position: relative !important;
+  flex-shrink: 0 !important;
+}
+
+input[type="radio"]:checked {
+  border-color: oklch(0.60 0.22 25) !important;
+  background-color: oklch(0.15 0.005 0) !important;
+}
+
+input[type="radio"]:checked::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  background-color: oklch(0.60 0.22 25) !important;
+}
+
+input[type="radio"]:hover {
+  border-color: oklch(0.60 0.22 25) !important;
+}
+
+/* Checkbox Styling */
+input[type="checkbox"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 20px !important;
+  height: 20px !important;
+  border: 2px solid oklch(0.50 0.01 0) !important;
+  border-radius: 4px !important;
+  background-color: oklch(0.15 0.005 0) !important;
+  cursor: pointer !important;
+  position: relative !important;
+  flex-shrink: 0 !important;
+}
+
+input[type="checkbox"]:checked {
+  border-color: oklch(0.60 0.22 25) !important;
+  background-color: oklch(0.60 0.22 25) !important;
+}
+
+input[type="checkbox"]:checked::after {
+  content: '✓' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  color: white !important;
+  font-size: 14px !important;
+  font-weight: bold !important;
+}
+
+/* Mobile Responsive Fixes */
+@media (max-width: 768px) {
+  .container {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  
+  section {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  
+  h1 {
+    font-size: 2rem !important;
+    line-height: 1.2 !important;
+  }
+  
+  h2 {
+    font-size: 1.5rem !important;
+  }
+  
+  .hero-title {
+    font-size: 2.5rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 1.75rem !important;
+  }
+  
+  h2 {
+    font-size: 1.25rem !important;
+  }
+  
+  .hero-title {
+    font-size: 2rem !important;
+  }
+  
+  button {
+    padding: 0.75rem 1rem !important;
+    font-size: 0.875rem !important;
+  }
+}
+
+/* Ensure content doesn't overflow */
+img, video, iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+.overflow-fix {
+  overflow-x: hidden;
+  width: 100%;
 }

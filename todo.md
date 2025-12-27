@@ -129,3 +129,11 @@
 - [x] Make guides viewable only on website (no download)
 - [x] Add full affiliate program links throughout site
 - [x] Show subscription details in user dashboard
+
+## Urgent Fixes (Latest User Report)
+- [x] Fix scrolling/overflow - pages cut off, can't scroll to see all content
+- [x] Fix mobile responsiveness - ensure all pages work on phone and desktop
+- [x] Fix factory option selection - radio button dots not showing when selected
+- [x] Add comprehensive SEO meta tags for Google ranking
+- [x] Add more LS engine variants (LT1, LT4, L92, etc.) - 16 total now
+- [x] Ensure all interactive elements are clickable and visible
