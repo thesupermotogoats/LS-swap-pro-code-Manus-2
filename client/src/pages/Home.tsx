@@ -472,6 +472,87 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Sample Guides Section */}
+      <section style={{ padding: '5rem 0' }}>
+        <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 1rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <h2 style={{ 
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 'clamp(2rem, 4vw, 3rem)',
+              marginBottom: '1rem',
+              letterSpacing: '0.05em'
+            }}>SAMPLE SWAP GUIDES</h2>
+            <p style={{ fontSize: '1.125rem', color: '#777' }}>Preview what subscribers get access to</p>
+          </div>
+          
+          <div style={{ 
+            display: 'grid',
+            gridTemplateColumns: 'repeat(1, 1fr)',
+            gap: '1.5rem'
+          }} className="md:grid-cols-3">
+            {[
+              { title: 'LS3 into C/K 1500', vehicle: '1987-1998 Chevrolet C/K 1500', engine: 'LS3 6.2L 430HP', difficulty: 'Intermediate', time: '40-60 hours', cost: '$8,000-$15,000' },
+              { title: 'LM7 into Miata', vehicle: '1990-2005 Mazda Miata', engine: 'LM7 5.3L 295HP', difficulty: 'Advanced', time: '80-120 hours', cost: '$6,000-$12,000' },
+              { title: 'LS1 into Fox Body', vehicle: '1979-1993 Ford Mustang', engine: 'LS1 5.7L 350HP', difficulty: 'Advanced', time: '60-100 hours', cost: '$10,000-$18,000' }
+            ].map((guide, i) => (
+              <Card key={i} style={{ 
+                padding: '2rem',
+                background: 'linear-gradient(180deg, rgba(26,26,26,0.8) 0%, rgba(13,13,13,0.9) 100%)',
+                border: '1px solid rgba(255,255,255,0.1)',
+                borderRadius: '12px'
+              }}>
+                <div style={{ marginBottom: '1rem' }}>
+                  <span style={{ 
+                    background: i === 0 ? '#c41e3a' : '#ff6b35',
+                    padding: '4px 12px',
+                    borderRadius: '4px',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.1em'
+                  }}>{guide.difficulty.toUpperCase()}</span>
+                </div>
+                <h3 style={{ 
+                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontSize: '1.5rem',
+                  marginBottom: '0.5rem',
+                  letterSpacing: '0.05em'
+                }}>{guide.title}</h3>
+                <p style={{ color: '#999', fontSize: '0.875rem', marginBottom: '1rem' }}>{guide.vehicle}</p>
+                <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                    <span style={{ color: '#777', fontSize: '0.875rem' }}>Engine:</span>
+                    <span style={{ color: '#fff', fontSize: '0.875rem', fontWeight: 600 }}>{guide.engine}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                    <span style={{ color: '#777', fontSize: '0.875rem' }}>Time:</span>
+                    <span style={{ color: '#fff', fontSize: '0.875rem' }}>{guide.time}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: '#777', fontSize: '0.875rem' }}>Est. Cost:</span>
+                    <span style={{ color: '#4ade80', fontSize: '0.875rem', fontWeight: 600 }}>{guide.cost}</span>
+                  </div>
+                </div>
+                <Link href="/pricing">
+                  <Button variant="outline" style={{ 
+                    width: '100%', 
+                    marginTop: '1.5rem',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    background: 'transparent'
+                  }}>VIEW FULL GUIDE</Button>
+                </Link>
+              </Card>
+            ))}
+          </div>
+          
+          <div style={{ textAlign: 'center', marginTop: '3rem' }}>
+            <p style={{ color: '#777', marginBottom: '1rem' }}>Subscribe to access full guides with complete wiring diagrams and parts lists</p>
+            <Link href="/pricing">
+              <Button className="glow-effect" style={{ letterSpacing: '0.05em' }}>VIEW SUBSCRIPTION PLANS</Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section style={{ padding: '5rem 0', position: 'relative' }}>
         <div style={{ 

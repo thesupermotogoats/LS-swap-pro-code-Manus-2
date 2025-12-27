@@ -15,6 +15,13 @@
       "when": 1766719664180,
       "tag": "0001_hesitant_gargoyle",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1766852888869,
+      "tag": "0002_lean_blacklash",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, desc, and, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, users, 
@@ -143,6 +143,30 @@ export async function getUserByAffiliateCode(code: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+export async function resetUserGuideCount(userId: number, monthKey: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ guideGenerationsThisMonth: 0, lastGenerationMonth: monthKey }).where(eq(users.id, userId));
+}
+
+export async function incrementUserGuideCount(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  const user = await getUserById(userId);
+  if (!user) return;
+  await db.update(users).set({ guideGenerationsThisMonth: (user.guideGenerationsThisMonth || 0) + 1 }).where(eq(users.id, userId));
+}
+
+export async function getUserGeneratedGuides(userId: number): Promise<SwapGuide[]> {
+  const db = await getDb();
+  if (!db) return [];
+  // Get guides that were created for this user's vehicles
+  const userVehicles = await getUserVehicles(userId);
+  const vehicleIds = userVehicles.map(v => v.id);
+  if (vehicleIds.length === 0) return [];
+  return await db.select().from(swapGuides).where(inArray(swapGuides.recipientVehicleId, vehicleIds)).orderBy(desc(swapGuides.createdAt));
+}
+
 // ===== VEHICLE OPERATIONS =====
 
 export async function createVehicle(vehicle: InsertVehicle) {
@@ -224,6 +248,16 @@ export async function getPublishedGuides(): Promise<SwapGuide[]> {
   return await db.select().from(swapGuides)
     .where(eq(swapGuides.isPublished, true))
     .orderBy(desc(swapGuides.createdAt));
+}
+
+export async function getSampleGuides(): Promise<SwapGuide[]> {
+  const db = await getDb();
+  if (!db) return [];
+  // Return first 3 published guides as samples for non-subscribers
+  return await db.select().from(swapGuides)
+    .where(eq(swapGuides.isPublished, true))
+    .orderBy(desc(swapGuides.createdAt))
+    .limit(3);
 }
 
 export async function searchGuides(filters: {

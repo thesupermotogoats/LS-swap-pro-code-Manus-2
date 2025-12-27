@@ -120,3 +120,12 @@
 - [x] Complete modern design overhaul to beat competitors
 - [x] Ensure all links and navigation work properly
 - [x] Test all generator functions end-to-end
+
+## New Features (User Request)
+- [x] Display user subscription info (start date, end date, status)
+- [x] Fix guide generation - owner/subscribers should be able to generate
+- [x] Create sample guides for non-subscribers to preview
+- [x] Implement monthly guide limit (1 guide/month for subscribers)
+- [x] Make guides viewable only on website (no download)
+- [x] Add full affiliate program links throughout site
+- [x] Show subscription details in user dashboard

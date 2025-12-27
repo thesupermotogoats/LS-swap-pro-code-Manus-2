@@ -17,9 +17,36 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2025-12
 const subscriberProcedure = protectedProcedure.use(({ ctx, next }) => {
   // Admin/Owner bypass - full access for testing all functions
   if (ctx.user.role === 'admin') return next({ ctx });
-  if (ctx.user.subscriptionStatus !== 'active') throw new TRPCError({ code: 'FORBIDDEN', message: 'Subscription required' });
+  if (ctx.user.subscriptionStatus !== 'active') throw new TRPCError({ code: 'FORBIDDEN', message: 'Subscription required. Please subscribe to generate guides.' });
   return next({ ctx });
 });
+
+// Check monthly guide generation limit (1 per month for subscribers)
+const checkGuideLimit = async (userId: number): Promise<{ canGenerate: boolean; remaining: number; resetDate: Date }> => {
+  const user = await db.getUserById(userId);
+  if (!user) return { canGenerate: false, remaining: 0, resetDate: new Date() };
+  
+  // Admin bypass
+  if (user.role === 'admin') return { canGenerate: true, remaining: 999, resetDate: new Date() };
+  
+  const currentMonth = new Date().getMonth() + 1;
+  const currentYear = new Date().getFullYear();
+  const monthKey = currentYear * 100 + currentMonth;
+  
+  // Reset counter if new month
+  if (user.lastGenerationMonth !== monthKey) {
+    await db.resetUserGuideCount(userId, monthKey);
+    return { canGenerate: true, remaining: 1, resetDate: getNextMonthStart() };
+  }
+  
+  const remaining = Math.max(0, 1 - (user.guideGenerationsThisMonth || 0));
+  return { canGenerate: remaining > 0, remaining, resetDate: getNextMonthStart() };
+};
+
+const getNextMonthStart = (): Date => {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth() + 1, 1);
+};
 
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
@@ -65,6 +92,14 @@ export const appRouter = router({
       recipientSpecs: z.any().optional(),
       donorSpecs: z.any().optional()
     })).mutation(async ({ ctx, input }) => {
+      // Check monthly generation limit (admin bypass built into checkGuideLimit)
+      const limitCheck = await checkGuideLimit(ctx.user.id);
+      if (!limitCheck.canGenerate) {
+        throw new TRPCError({ 
+          code: 'FORBIDDEN', 
+          message: `Monthly guide limit reached. You can generate ${limitCheck.remaining} more guide(s) this month. Limit resets on ${limitCheck.resetDate.toLocaleDateString()}.`
+        });
+      }
       // Handle VIN-to-VIN generation or traditional vehicle/engine selection
       let recipientSpecs = input.recipientSpecs;
       let targetEngine: any = null;
@@ -112,6 +147,12 @@ export const appRouter = router({
         isPublished: true, 
         generatedBy: 'ai' 
       });
+      
+      // Increment user's monthly guide count (skip for admin)
+      if (ctx.user.role !== 'admin') {
+        await db.incrementUserGuideCount(ctx.user.id);
+      }
+      
       return { guideId, guide };
     }),
     getById: protectedProcedure.input(z.object({ id: z.number() })).query(async ({ ctx, input }) => {
@@ -121,6 +162,23 @@ export const appRouter = router({
       return guide;
     }),
     list: publicProcedure.query(() => db.getPublishedGuides()),
+    sampleGuides: publicProcedure.query(() => db.getSampleGuides()),
+    myGuides: protectedProcedure.query(({ ctx }) => db.getUserGeneratedGuides(ctx.user.id)),
+    checkLimit: protectedProcedure.query(async ({ ctx }) => checkGuideLimit(ctx.user.id)),
+  }),
+  subscription: router({
+    info: protectedProcedure.query(async ({ ctx }) => {
+      const user = await db.getUserById(ctx.user.id);
+      if (!user) throw new TRPCError({ code: 'NOT_FOUND' });
+      return {
+        status: user.subscriptionStatus,
+        startedAt: user.subscriptionStartedAt,
+        endsAt: user.subscriptionEndsAt,
+        guidesThisMonth: user.guideGenerationsThisMonth || 0,
+        guidesRemaining: user.role === 'admin' ? 999 : Math.max(0, 1 - (user.guideGenerationsThisMonth || 0)),
+        isAdmin: user.role === 'admin'
+      };
+    }),
   }),
   payments: router({
     createSubscriptionCheckout: protectedProcedure.input(z.object({ plan: z.enum(['MONTHLY', 'YEARLY']), affiliateCode: z.string().optional() })).mutation(async ({ ctx, input }) => {
