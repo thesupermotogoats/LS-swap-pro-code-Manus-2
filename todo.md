@@ -143,3 +143,8 @@
 - [x] Test full guide generation flow end-to-end
 - [x] Implement Stripe checkout for subscriptions
 - [x] Verify Stripe payment flow works correctly
+
+## New Features (Suggestions Implementation)
+- [x] Test Stripe checkout flow end-to-end
+- [x] Add customer testimonials section to homepage
+- [x] Create FAQ page with common LS swap questions

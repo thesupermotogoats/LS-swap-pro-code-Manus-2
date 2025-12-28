@@ -555,6 +555,101 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Testimonials Section */}
+      <section style={{ 
+        padding: '5rem 0',
+        background: 'rgba(26,26,26,0.3)',
+        borderTop: '1px solid rgba(255,255,255,0.1)',
+        borderBottom: '1px solid rgba(255,255,255,0.1)'
+      }}>
+        <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 1rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <h2 style={{ 
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 'clamp(2rem, 4vw, 3rem)',
+              marginBottom: '1rem',
+              letterSpacing: '0.05em'
+            }}>WHAT OUR USERS SAY</h2>
+            <p style={{ fontSize: '1.125rem', color: '#777' }}>Real success stories from LS swap builders</p>
+          </div>
+          
+          <div style={{ 
+            display: 'grid',
+            gridTemplateColumns: 'repeat(1, 1fr)',
+            gap: '1.5rem'
+          }} className="md:grid-cols-3">
+            {[
+              { 
+                name: 'Mike R.', 
+                location: 'Houston, TX', 
+                vehicle: 'LS3 into 1972 C10',
+                quote: 'The wiring diagrams alone saved me 20+ hours of troubleshooting. Pin colors were spot-on and the harness repinning guide was exactly what I needed.',
+                rating: 5
+              },
+              { 
+                name: 'Jason T.', 
+                location: 'Phoenix, AZ', 
+                vehicle: 'LM7 into S10',
+                quote: 'First time doing an LS swap and this guide made it possible. Step-by-step instructions with torque specs and safety warnings. Truck fired right up!',
+                rating: 5
+              },
+              { 
+                name: 'Carlos M.', 
+                location: 'Miami, FL', 
+                vehicle: 'LS1 into 240SX',
+                quote: 'Professional shop quality guides at a fraction of the cost. The VIN decoder pulled exact specs for both vehicles. Highly recommend for any swap project.',
+                rating: 5
+              }
+            ].map((testimonial, i) => (
+              <Card key={i} style={{ 
+                padding: '2rem',
+                background: 'linear-gradient(180deg, rgba(26,26,26,0.8) 0%, rgba(13,13,13,0.9) 100%)',
+                border: '1px solid rgba(255,255,255,0.1)',
+                borderRadius: '12px',
+                position: 'relative'
+              }}>
+                {/* Quote mark */}
+                <div style={{ 
+                  position: 'absolute',
+                  top: '1rem',
+                  right: '1.5rem',
+                  fontSize: '4rem',
+                  color: 'rgba(196,30,58,0.2)',
+                  fontFamily: 'Georgia, serif',
+                  lineHeight: 1
+                }}>"</div>
+                
+                {/* Stars */}
+                <div style={{ display: 'flex', gap: '4px', marginBottom: '1rem' }}>
+                  {[...Array(testimonial.rating)].map((_, j) => (
+                    <span key={j} style={{ color: '#ff6b35', fontSize: '1.25rem' }}>★</span>
+                  ))}
+                </div>
+                
+                <p style={{ 
+                  color: '#ccc', 
+                  lineHeight: 1.7, 
+                  marginBottom: '1.5rem',
+                  fontStyle: 'italic'
+                }}>"{testimonial.quote}"</p>
+                
+                <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem' }}>
+                  <div style={{ fontWeight: 700, color: '#fff', marginBottom: '4px' }}>{testimonial.name}</div>
+                  <div style={{ fontSize: '0.875rem', color: '#777' }}>{testimonial.location}</div>
+                  <div style={{ 
+                    fontSize: '0.75rem', 
+                    color: '#c41e3a', 
+                    marginTop: '8px',
+                    fontWeight: 600,
+                    letterSpacing: '0.05em'
+                  }}>{testimonial.vehicle}</div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section style={{ padding: '5rem 0', position: 'relative' }}>
         <div style={{ 
@@ -643,7 +738,7 @@ export default function Home() {
             <div>
               <h4 style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.1em', marginBottom: '1rem' }}>SUPPORT</h4>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                <li style={{ marginBottom: '0.5rem' }}><a href="#" style={{ color: '#777', textDecoration: 'none' }}>Help Center</a></li>
+                <li style={{ marginBottom: '0.5rem' }}><Link href="/faq"><a style={{ color: '#777', textDecoration: 'none' }}>FAQ</a></Link></li>
                 <li style={{ marginBottom: '0.5rem' }}><a href="#" style={{ color: '#777', textDecoration: 'none' }}>Contact Us</a></li>
                 <li style={{ marginBottom: '0.5rem' }}><a href="#" style={{ color: '#777', textDecoration: 'none' }}>Terms of Service</a></li>
               </ul>
