@@ -739,7 +739,9 @@ export default function Home() {
               <h4 style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.1em', marginBottom: '1rem' }}>SUPPORT</h4>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                 <li style={{ marginBottom: '0.5rem' }}><Link href="/faq"><a style={{ color: '#777', textDecoration: 'none' }}>FAQ</a></Link></li>
-                <li style={{ marginBottom: '0.5rem' }}><a href="#" style={{ color: '#777', textDecoration: 'none' }}>Contact Us</a></li>
+                <li style={{ marginBottom: '0.5rem' }}><Link href="/contact"><a style={{ color: '#777', textDecoration: 'none' }}>Contact Us</a></Link></li>
+                <li style={{ marginBottom: '0.5rem' }}><Link href="/blog"><a style={{ color: '#777', textDecoration: 'none' }}>Blog</a></Link></li>
+                <li style={{ marginBottom: '0.5rem' }}><Link href="/affiliate"><a style={{ color: '#777', textDecoration: 'none' }}>Affiliate Program</a></Link></li>
                 <li style={{ marginBottom: '0.5rem' }}><a href="#" style={{ color: '#777', textDecoration: 'none' }}>Terms of Service</a></li>
               </ul>
             </div>

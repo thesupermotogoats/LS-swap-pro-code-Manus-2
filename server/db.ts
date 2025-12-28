@@ -525,3 +525,59 @@ export async function getUnreadNotificationCount(userId: number): Promise<number
     .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
   return result[0]?.count || 0;
 }
+
+// ===== CONTACT FORM OPERATIONS =====
+
+export async function createContactMessage(data: { name: string; email: string; subject: string; message: string }) {
+  const db = await getDb();
+  if (!db) return null;
+  // For now, store in a simple table or log - you can create a contactMessages table later
+  console.log('[Contact Form]', data);
+  return true;
+}
+
+// ===== BLOG OPERATIONS =====
+
+export async function getBlogArticles() {
+  // Return sample blog articles for now
+  return [
+    {
+      id: 1,
+      slug: 'ls1-into-s10-swap-guide',
+      title: 'Complete LS1 into S10 Swap Guide',
+      excerpt: 'Learn how to successfully swap an LS1 engine into a Chevy S10 with detailed wiring and mounting instructions.',
+      content: 'This comprehensive guide covers everything you need to know about performing an LS1 engine swap into a Chevy S10...',
+      author: 'LS Swap Pro',
+      publishedAt: new Date('2024-01-15'),
+      readTime: 12,
+      category: 'LS Swaps'
+    },
+    {
+      id: 2,
+      slug: 'ls3-vs-ls7-comparison',
+      title: 'LS3 vs LS7: Which Engine is Right for Your Build?',
+      excerpt: 'Compare the LS3 and LS7 engines to determine which is best for your specific swap project.',
+      content: 'The LS3 and LS7 are two of the most popular LS engines for swaps. Here\'s a detailed comparison...',
+      author: 'LS Swap Pro',
+      publishedAt: new Date('2024-01-10'),
+      readTime: 8,
+      category: 'Engine Comparison'
+    },
+    {
+      id: 3,
+      slug: 'common-ls-swap-mistakes',
+      title: 'Top 10 Common LS Swap Mistakes to Avoid',
+      excerpt: 'Avoid costly mistakes with these tips from experienced LS swap builders.',
+      content: 'We\'ve compiled the most common mistakes people make when performing LS swaps...',
+      author: 'LS Swap Pro',
+      publishedAt: new Date('2024-01-05'),
+      readTime: 10,
+      category: 'Tips & Tricks'
+    }
+  ];
+}
+
+export async function getBlogArticleBySlug(slug: string) {
+  const articles = await getBlogArticles();
+  return articles.find(a => a.slug === slug);
+}

@@ -10,6 +10,7 @@ import { decodeVIN, checkLSCompatibility } from "./vin-decoder";
 import { generateSwapGuide } from "./guide-generator";
 import { SUBSCRIPTION_PLANS, ONE_TIME_GUIDE_PRICE } from "./products";
 import { invokeLLM } from "./_core/llm";
+import { notifyOwner } from "./_core/notification";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2025-12-15.clover" });
 
@@ -224,6 +225,17 @@ export const appRouter = router({
   notifications: router({
     list: protectedProcedure.query(({ ctx }) => db.getUserNotifications(ctx.user.id)),
     unreadCount: protectedProcedure.query(({ ctx }) => db.getUnreadNotificationCount(ctx.user.id)),
+  }),
+  contact: router({
+    submit: publicProcedure.input(z.object({ name: z.string(), email: z.string().email(), subject: z.string(), message: z.string() })).mutation(async ({ input }) => {
+      await db.createContactMessage(input);
+      await notifyOwner({ title: `New Contact Form Submission from ${input.name}`, content: `Email: ${input.email}\nSubject: ${input.subject}\nMessage: ${input.message}` });
+      return { success: true };
+    }),
+  }),
+  blog: router({
+    list: publicProcedure.query(() => db.getBlogArticles()),
+    getBySlug: publicProcedure.input(z.object({ slug: z.string() })).query(({ input }) => db.getBlogArticleBySlug(input.slug)),
   }),
 });
 

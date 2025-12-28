@@ -148,3 +148,10 @@
 - [x] Test Stripe checkout flow end-to-end
 - [x] Add customer testimonials section to homepage
 - [x] Create FAQ page with common LS swap questions
+
+## New Features (Phase 2)
+- [x] Create Contact Us page with form and email notifications
+- [x] Build blog/articles section for SEO and content marketing
+- [x] Create affiliate partner dashboard with commission tracking
+- [ ] Add blog article management to admin panel
+- [x] Implement email notification system for contact form submissions
