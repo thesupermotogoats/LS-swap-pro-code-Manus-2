@@ -6,7 +6,7 @@
 export const SUBSCRIPTION_PLANS = {
   MONTHLY: {
     name: "LS Swap Pro Monthly",
-    priceId: process.env.STRIPE_PRICE_MONTHLY || "price_monthly_placeholder",
+    priceId: process.env.STRIPE_PRICE_MONTHLY || "price_1SjKqICXwXPowyJZqTsAdiTt",
     amount: 29.99,
     interval: "month" as const,
     features: [
@@ -20,7 +20,7 @@ export const SUBSCRIPTION_PLANS = {
   },
   YEARLY: {
     name: "LS Swap Pro Yearly",
-    priceId: process.env.STRIPE_PRICE_YEARLY || "price_yearly_placeholder",
+    priceId: process.env.STRIPE_PRICE_YEARLY || "price_1SjKqKCXwXPowyJZgBF7ihSH",
     amount: 299.99,
     interval: "year" as const,
     features: [

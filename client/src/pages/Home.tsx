@@ -67,7 +67,8 @@ export default function Home() {
           </Link>
           
           {/* Desktop Nav */}
-          <nav className="hidden md:flex md:items-center md:gap-8">
+          <nav className="hidden md:flex md:items-center">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
             <Link href="/pricing">
               <a style={{ 
                 fontSize: '0.875rem', 
@@ -96,6 +97,7 @@ export default function Home() {
                 <Button className="glow-effect" style={{ letterSpacing: '0.05em' }}>GET STARTED</Button>
               </a>
             )}
+            </div>
           </nav>
           
           {/* Mobile Menu Button */}
