@@ -9,6 +9,7 @@ import {
   Cpu, Settings, Database, Menu, X
 } from "lucide-react";
 import { useState } from "react";
+import LiveChatWidget from "@/components/LiveChatWidget";
 
 export default function Home() {
   const { user, isAuthenticated } = useAuth();
@@ -758,6 +759,7 @@ export default function Home() {
           </div>
         </div>
       </footer>
+      <LiveChatWidget />
     </div>
   );
 }

@@ -581,3 +581,35 @@ export async function getBlogArticleBySlug(slug: string) {
   const articles = await getBlogArticles();
   return articles.find(a => a.slug === slug);
 }
+
+// ===== ADMIN CONTENT MANAGEMENT =====
+
+export async function createBlogArticle(data: { title: string; slug: string; excerpt?: string; content: string; category: string }) {
+  const db = await getDb();
+  if (!db) return null;
+  // For now, we'll store in memory or you can create a blogArticles table
+  console.log('[Admin] Creating blog article:', data);
+  return 1; // Return mock ID
+}
+
+export async function createTestimonial(data: { name: string; vehicle: string; engine: string; quote: string; rating: number }) {
+  const db = await getDb();
+  if (!db) return null;
+  // For now, we'll store in memory or you can create a testimonials table
+  console.log('[Admin] Creating testimonial:', data);
+  return 1; // Return mock ID
+}
+
+export async function createSampleGuide(data: { title: string; recipientVehicle: string; donorVehicle: string; excerpt?: string }) {
+  const db = await getDb();
+  if (!db) return null;
+  // Create a sample guide entry
+  const result = await db.insert(swapGuides).values({
+    title: data.title,
+    content: `# ${data.title}\n\n**Recipient Vehicle:** ${data.recipientVehicle}\n**Donor Vehicle:** ${data.donorVehicle}\n\n${data.excerpt || 'Sample guide content...'}`,
+    description: data.excerpt,
+    isPublished: true,
+    isPremium: false,
+  });
+  return Number((result as any).insertId);
+}

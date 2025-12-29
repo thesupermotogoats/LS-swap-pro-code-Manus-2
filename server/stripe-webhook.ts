@@ -161,10 +161,10 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     });
   }
 
-  // Notify owner about new purchase
+  // Send email notification to owner about new purchase
   await notifyOwner({
-    title: "New Purchase",
-    content: `User ${session.customer_email} purchased ${itemType === "subscription" ? "a subscription" : "a guide"} for $${amount.toFixed(2)}`
+    title: `💰 New ${itemType === "subscription" ? "Subscription" : "Guide Purchase"}!`,
+    content: `**Customer:** ${session.customer_email}\n**Amount:** $${amount.toFixed(2)}\n**Type:** ${itemType === "subscription" ? "Monthly/Yearly Subscription" : "One-time Guide Purchase"}\n${affiliateCode ? `**Affiliate Code:** ${affiliateCode}\n` : ''}\n---\nPurchase completed at: ${new Date().toLocaleString()}`
   });
 
   // Notify user

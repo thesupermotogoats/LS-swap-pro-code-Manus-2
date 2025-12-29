@@ -202,6 +202,7 @@ export const appRouter = router({
   }),
   chat: router({
     createConversation: subscriberProcedure.input(z.object({ title: z.string().optional() })).mutation(async ({ ctx, input }) => ({ id: await db.createChatConversation({ ...input, userId: ctx.user.id }) })),
+    getMessages: subscriberProcedure.input(z.object({ conversationId: z.number() })).query(async ({ input }) => db.getConversationMessages(input.conversationId)),
     sendMessage: subscriberProcedure.input(z.object({ conversationId: z.number(), message: z.string() })).mutation(async ({ ctx, input }) => {
       await db.createChatMessage({ conversationId: input.conversationId, role: 'user', content: input.message });
       const messages = await db.getConversationMessages(input.conversationId);
@@ -229,13 +230,57 @@ export const appRouter = router({
   contact: router({
     submit: publicProcedure.input(z.object({ name: z.string(), email: z.string().email(), subject: z.string(), message: z.string() })).mutation(async ({ input }) => {
       await db.createContactMessage(input);
-      await notifyOwner({ title: `New Contact Form Submission from ${input.name}`, content: `Email: ${input.email}\nSubject: ${input.subject}\nMessage: ${input.message}` });
+      // Send email notification to owner
+      await notifyOwner({ 
+        title: `🔔 New Contact Form Submission from ${input.name}`, 
+        content: `**From:** ${input.name} (${input.email})\n**Subject:** ${input.subject}\n\n**Message:**\n${input.message}\n\n---\nSubmitted at: ${new Date().toLocaleString()}` 
+      });
       return { success: true };
     }),
   }),
   blog: router({
     list: publicProcedure.query(() => db.getBlogArticles()),
     getBySlug: publicProcedure.input(z.object({ slug: z.string() })).query(({ input }) => db.getBlogArticleBySlug(input.slug)),
+  }),
+  admin: router({
+    createBlogArticle: protectedProcedure.use(({ ctx, next }) => {
+      if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
+      return next({ ctx });
+    }).input(z.object({
+      title: z.string(),
+      slug: z.string(),
+      excerpt: z.string().optional(),
+      content: z.string(),
+      category: z.string(),
+    })).mutation(async ({ input }) => {
+      const id = await db.createBlogArticle(input);
+      return { id };
+    }),
+    createTestimonial: protectedProcedure.use(({ ctx, next }) => {
+      if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
+      return next({ ctx });
+    }).input(z.object({
+      name: z.string(),
+      vehicle: z.string(),
+      engine: z.string(),
+      quote: z.string(),
+      rating: z.number().min(1).max(5),
+    })).mutation(async ({ input }) => {
+      const id = await db.createTestimonial(input);
+      return { id };
+    }),
+    createSampleGuide: protectedProcedure.use(({ ctx, next }) => {
+      if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
+      return next({ ctx });
+    }).input(z.object({
+      title: z.string(),
+      recipientVehicle: z.string(),
+      donorVehicle: z.string(),
+      excerpt: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      const id = await db.createSampleGuide(input);
+      return { id };
+    }),
   }),
 });
 
