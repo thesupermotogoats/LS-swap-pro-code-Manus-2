@@ -266,3 +266,23 @@ export const notifications = mysqlTable("notifications", {
 
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = typeof notifications.$inferInsert;
+
+/**
+ * Guide ratings and reviews from users
+ */
+export const guideRatings = mysqlTable("guideRatings", {
+  id: int("id").autoincrement().primaryKey(),
+  guideId: int("guideId").notNull(),
+  userId: int("userId").notNull(),
+  rating: int("rating").notNull(), // 1-5 stars
+  review: text("review"),
+  wasHelpful: boolean("wasHelpful").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  guideIdIdx: index("guide_id_idx").on(table.guideId),
+  userIdIdx: index("user_id_idx").on(table.userId),
+}));
+
+export type GuideRating = typeof guideRatings.$inferSelect;
+export type InsertGuideRating = typeof guideRatings.$inferInsert;

@@ -13,6 +13,7 @@ import Contact from "./pages/Contact";
 import Blog from "./pages/Blog";
 import AffiliatePortal from "./pages/AffiliatePortal";
 import Admin from "./pages/Admin";
+import Tutorials from "./pages/Tutorials";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/blog/:slug" component={Blog} />
       <Route path="/affiliate" component={AffiliatePortal} />
       <Route path="/admin" component={Admin} />
+      <Route path="/tutorials" component={Tutorials} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

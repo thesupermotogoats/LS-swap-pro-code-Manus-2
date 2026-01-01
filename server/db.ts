@@ -613,3 +613,48 @@ export async function createSampleGuide(data: { title: string; recipientVehicle:
   });
   return Number((result as any).insertId);
 }
+
+// ===== GUIDE RATINGS OPERATIONS =====
+
+export async function addGuideRating(rating: { guideId: number; userId: number; rating: number; review: string | null; wasHelpful: boolean }): Promise<number> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { guideRatings } = await import("../drizzle/schema");
+  
+  const result = await db.insert(guideRatings).values({
+    guideId: rating.guideId,
+    userId: rating.userId,
+    rating: rating.rating,
+    review: rating.review,
+    wasHelpful: rating.wasHelpful,
+  });
+  
+  return Number((result as any).insertId);
+}
+
+export async function getGuideRatings(guideId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { guideRatings } = await import("../drizzle/schema");
+  
+  const ratings = await db.select().from(guideRatings).where(eq(guideRatings.guideId, guideId));
+  return ratings;
+}
+
+export async function getAverageGuideRating(guideId: number): Promise<{ average: number; count: number }> {
+  const db = await getDb();
+  if (!db) return { average: 0, count: 0 };
+  
+  const { guideRatings } = await import("../drizzle/schema");
+  
+  const ratings = await db.select().from(guideRatings).where(eq(guideRatings.guideId, guideId));
+  
+  if (ratings.length === 0) return { average: 0, count: 0 };
+  
+  const sum = ratings.reduce((acc, r) => acc + r.rating, 0);
+  const average = sum / ratings.length;
+  
+  return { average: Math.round(average * 10) / 10, count: ratings.length };
+}

@@ -282,6 +282,35 @@ export const appRouter = router({
       return { id };
     }),
   }),
+
+  // Guide ratings and reviews
+  ratings: router({
+    addRating: protectedProcedure.input(z.object({
+      guideId: z.number(),
+      rating: z.number().min(1).max(5),
+      review: z.string().optional(),
+      wasHelpful: z.boolean().optional(),
+    })).mutation(async ({ ctx, input }) => {
+      const id = await db.addGuideRating({
+        guideId: input.guideId,
+        userId: ctx.user.id,
+        rating: input.rating,
+        review: input.review || null,
+        wasHelpful: input.wasHelpful ?? true,
+      });
+      return { id };
+    }),
+    getGuideRatings: publicProcedure.input(z.object({
+      guideId: z.number(),
+    })).query(async ({ input }) => {
+      return await db.getGuideRatings(input.guideId);
+    }),
+    getAverageRating: publicProcedure.input(z.object({
+      guideId: z.number(),
+    })).query(async ({ input }) => {
+      return await db.getAverageGuideRating(input.guideId);
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

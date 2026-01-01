@@ -1,0 +1,107 @@
+{
+  "name": "LS Swap Pro - Professional Engine Swap Guides",
+  "short_name": "LS Swap Pro",
+  "description": "Generate professional LS engine swap guides with VIN decoding, wiring diagrams, and complete parts lists. The ultimate resource for mechanics and DIY enthusiasts.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#ef4444",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en-US",
+  "categories": ["automotive", "tools", "utilities", "education"],
+  "icons": [
+    {
+      "src": "/icons/icon-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-128x128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-152x152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-384x384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/home.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "LS Swap Pro Homepage"
+    },
+    {
+      "src": "/screenshots/generator.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "VIN-to-VIN Guide Generator"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Generate Swap Guide",
+      "short_name": "Generate",
+      "description": "Create a new LS swap guide",
+      "url": "/generate",
+      "icons": [{ "src": "/icons/generate-icon.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "My Dashboard",
+      "short_name": "Dashboard",
+      "description": "View your saved guides and projects",
+      "url": "/dashboard",
+      "icons": [{ "src": "/icons/dashboard-icon.png", "sizes": "96x96" }]
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=com.lsswappro.app",
+      "id": "com.lsswappro.app"
+    },
+    {
+      "platform": "itunes",
+      "url": "https://apps.apple.com/app/ls-swap-pro/id123456789"
+    }
+  ],
+  "prefer_related_applications": false
+}
