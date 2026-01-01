@@ -1,0 +1,39 @@
+# LS Swap Pro - robots.txt
+# https://lsswappro.com
+
+User-agent: *
+Allow: /
+
+# Allow all major search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+# Sitemap location
+Sitemap: https://lsswappro.com/sitemap.xml
+
+# Crawl-delay for politeness (optional)
+Crawl-delay: 1
+
+# Block admin and API routes from indexing
+Disallow: /api/
+Disallow: /admin/
+Disallow: /_core/
+
+# Allow important pages
+Allow: /
+Allow: /pricing
+Allow: /dashboard
+Allow: /generate
+Allow: /blog
+Allow: /faq
+Allow: /contact
+Allow: /affiliate

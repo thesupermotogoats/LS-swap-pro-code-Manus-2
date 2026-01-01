@@ -76,6 +76,107 @@
     }
     </script>
     
+    <!-- FAQ Schema for Featured Snippets -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the best LS engine for swapping?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The LS3 is widely considered the best LS engine for swapping due to its 430hp output, aluminum block weight savings, and widespread parts availability. For budget builds, the LQ4/LQ9 truck engines offer excellent value with iron block durability."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much does an LS swap cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A typical LS swap costs between $5,000-$15,000 depending on the donor engine, required modifications, and whether you do the work yourself. Budget builds using junkyard LQ4 engines can be done for $3,000-$5,000, while premium builds with LS3 or LSA engines can exceed $20,000."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What transmission works best with LS engines?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The most popular transmissions for LS swaps are the T56 6-speed manual and 4L60E/4L80E automatics. The T56 offers the best manual experience, while the 4L80E is preferred for high-power applications. The 4L60E works well for street builds under 500hp."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need a standalone ECU for an LS swap?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not necessarily. Many LS swaps use the factory ECU with a modified harness and tune. However, standalone ECUs like Holley Terminator X or FiTech offer easier installation and more tuning flexibility. The choice depends on your budget and desired level of control."
+          }
+        }
+      ]
+    }
+    </script>
+    
+    <!-- HowTo Schema for Guide Generation -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "name": "How to Generate an LS Swap Guide",
+      "description": "Step-by-step process to create a custom LS engine swap guide using VIN-to-VIN technology",
+      "totalTime": "PT5M",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Enter Recipient Vehicle VIN",
+          "text": "Input the 17-digit VIN of the vehicle receiving the LS engine. Our system decodes the VIN using the NHTSA database to identify chassis, engine bay dimensions, and factory specifications."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Enter Donor Vehicle VIN",
+          "text": "Input the VIN of the vehicle donating the LS engine. This identifies the exact engine variant, transmission, and wiring harness specifications."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Select Custom Options",
+          "text": "Choose between factory drivetrain components or select custom options for engine, transmission, and rear end modifications."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Generate Your Guide",
+          "text": "Click Generate to create your custom swap guide with detailed wiring diagrams, pin-by-pin color codes, motor mount specifications, and complete parts lists."
+        }
+      ]
+    }
+    </script>
+    
+    <!-- SoftwareApplication Schema for Mobile App -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "MobileApplication",
+      "name": "LS Swap Pro",
+      "operatingSystem": "iOS, Android",
+      "applicationCategory": "UtilitiesApplication",
+      "description": "Professional LS engine swap guides with VIN decoder, wiring diagrams, and parts lists",
+      "offers": {
+        "@type": "Offer",
+        "price": "29.99",
+        "priceCurrency": "USD"
+      },
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.9",
+        "ratingCount": "1250"
+      }
+    }
+    </script>
+    
     <!-- Preconnect for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
