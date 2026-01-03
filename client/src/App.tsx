@@ -11,6 +11,7 @@ import GenerateGuide from "./pages/GenerateGuide";
 import FAQ from "./pages/FAQ";
 import Contact from "./pages/Contact";
 import Blog from "./pages/Blog";
+import BlogArticle from "./pages/BlogArticle";
 import AffiliatePortal from "./pages/AffiliatePortal";
 import Admin from "./pages/Admin";
 import Tutorials from "./pages/Tutorials";
@@ -26,7 +27,7 @@ function Router() {
       <Route path="/faq" component={FAQ} />
       <Route path="/contact" component={Contact} />
       <Route path="/blog" component={Blog} />
-      <Route path="/blog/:slug" component={Blog} />
+      <Route path="/blog/:slug" component={BlogArticle} />
       <Route path="/affiliate" component={AffiliatePortal} />
       <Route path="/admin" component={Admin} />
       <Route path="/tutorials" component={Tutorials} />

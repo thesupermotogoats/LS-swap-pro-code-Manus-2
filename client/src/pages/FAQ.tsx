@@ -11,6 +11,87 @@ interface FAQItem {
 }
 
 const faqData: FAQItem[] = [
+  // Getting Started
+  {
+    category: 'Getting Started',
+    question: 'What is an LS engine swap?',
+    answer: 'An LS engine swap involves replacing your vehicle\'s original engine with a General Motors LS-series V8 engine. These engines (LS1, LS2, LS3, LS6, LS7, LSA, LT1, LT4, etc.) are popular for their reliability, power output, aftermarket support, and compact dimensions. LS swaps are common in classic cars, trucks, hot rods, and even import vehicles due to the engine\'s versatility and performance potential.'
+  },
+  {
+    category: 'Getting Started',
+    question: 'What is the best LS engine for swapping?',
+    answer: 'The LS3 is widely considered the best LS engine for swapping due to its 430hp output, aluminum block weight savings, and widespread parts availability. For budget builds, the LQ4/LQ9 truck engines offer excellent value with iron block durability and 6.0L displacement. The LS1 is perfect for first-time swappers due to lower cost and abundant donor vehicles. For maximum performance, the LS7 (505hp) or supercharged LSA (556hp) are top choices.'
+  },
+  {
+    category: 'Getting Started',
+    question: 'How much does an LS swap cost?',
+    answer: 'A typical LS swap costs between $5,000-$15,000 depending on the donor engine, required modifications, and whether you do the work yourself. Budget builds using junkyard LQ4 engines can be done for $3,000-$5,000, while premium builds with LS3 or LSA engines can exceed $20,000. Major cost factors include: engine ($1,500-$8,000), transmission ($500-$3,000), motor mounts ($300-$800), wiring harness ($400-$1,200), ECU/tuning ($500-$2,000), exhaust ($500-$2,000), cooling system ($400-$1,000), and miscellaneous parts/labor.'
+  },
+  {
+    category: 'Getting Started',
+    question: 'How long does an LS swap take?',
+    answer: 'A complete LS swap typically takes 40-80 hours of work for an experienced mechanic, or 80-200 hours for a first-time swapper. This translates to 2-4 weeks working weekends, or 1-2 months working evenings. Factors affecting timeline include: vehicle preparation, custom fabrication needs, wiring complexity, and unexpected issues. Professional shops can complete swaps in 1-2 weeks.'
+  },
+  // Transmission & Drivetrain
+  {
+    category: 'Transmission',
+    question: 'What transmission works best with LS engines?',
+    answer: 'The most popular transmissions for LS swaps are the T56/TR6060 6-speed manual and 4L60E/4L80E automatics. The T56 offers the best manual experience with close gear ratios and overdrive. The 4L80E is preferred for high-power applications (500+ hp) due to its heavy-duty construction. The 4L60E works well for street builds under 500hp and is more affordable. The newer 8L90E 8-speed automatic offers excellent performance and fuel economy but requires more complex electronics.'
+  },
+  {
+    category: 'Transmission',
+    question: 'Do I need to change my rear end for an LS swap?',
+    answer: 'Not necessarily, but it depends on your current rear end and power goals. If your vehicle already has a V8 rear end (8.5", 9", 12-bolt, Ford 9", Dana 60), it can typically handle LS power with upgraded axles and a limited-slip differential. Smaller rear ends (7.5", 7.625") should be upgraded for reliability. For high-power builds (500+ hp), consider upgrading to a Ford 9", Dana 60, or modern IRS unit. Gear ratio should be chosen based on transmission, tire size, and intended use (3.73 or 4.10 are popular).'
+  },
+  // Wiring & Electronics
+  {
+    category: 'Wiring',
+    question: 'What wiring harness do I need for an LS swap?',
+    answer: 'You have three options: 1) Factory harness (modified) - cheapest but requires significant modification and pinout knowledge. 2) Standalone harness from Painless, Howell, or PSI - pre-wired and simplified, costs $400-$1,200. 3) Plug-and-play harness from Holley or FiTech - includes standalone ECU, easiest installation, costs $1,500-$2,500. Most swappers choose option 2 (standalone harness) for the best balance of cost, simplicity, and reliability. Our guides include detailed wiring diagrams with pin-by-pin color codes for any option.'
+  },
+  {
+    category: 'Wiring',
+    question: 'Can I use a carbureted intake on an LS engine?',
+    answer: 'Yes, but it\'s not recommended for most applications. LS engines are designed for fuel injection and perform best with EFI. Carbureted LS swaps sacrifice power, fuel economy, and drivability. However, carb conversions are popular for vintage hot rods and race cars where simplicity is valued. You\'ll need: carbureted intake manifold, distributor or ignition controller, fuel pump/regulator, and throttle cable. Expect to lose 50-80hp compared to fuel injection.'
+  },
+  // Parts & Components
+  {
+    category: 'Parts',
+    question: 'What motor mounts do I need for an LS swap?',
+    answer: 'Motor mounts depend on your chassis and engine placement. Options include: 1) Bolt-in mounts from Holley, Trans-Dapt, or vehicle-specific manufacturers ($300-$800) - easiest installation. 2) Weld-in universal mounts ($150-$400) - require fabrication but offer custom placement. 3) Adapter plates ($100-$300) - use factory LS mounts with chassis-specific adapters. Popular brands: Holley, Trans-Dapt, Sikky, ICT Billet, Dirty Dingo. Our guides specify exact part numbers for your combination.'
+  },
+  {
+    category: 'Parts',
+    question: 'What oil pan do I need for an LS swap?',
+    answer: 'LS engines come with rear-sump (truck) or front-sump (car) oil pans. Most swaps require a different pan for chassis clearance. Options: 1) Front-sump pan for vehicles with front crossmember clearance. 2) Rear-sump pan for trucks and vehicles with rear clearance. 3) Side-sump pan for tight chassis like Fox-body Mustangs. 4) Dry-sump system for race cars. Popular brands: Holley, Moroso, Canton, Improved Racing.'
+  },
+  {
+    category: 'Parts',
+    question: 'Do I need new headers for an LS swap?',
+    answer: 'Yes, you\'ll need LS-specific headers designed for your chassis. Factory LS manifolds rarely fit swapped vehicles due to chassis interference. Options: 1) Long-tube headers ($500-$1,500) - best performance, more difficult installation. 2) Shorty headers ($300-$800) - easier installation, slightly less power. 3) Turbo manifolds ($400-$1,200) - for forced induction builds. Popular brands: Hooker, Hedman, Stainless Works, American Racing Headers.'
+  },
+  // Cooling & Accessories
+  {
+    category: 'Cooling',
+    question: 'What radiator do I need for an LS swap?',
+    answer: 'LS engines produce more heat than older engines, so upgrading your cooling system is essential. Options: 1) LS-specific aluminum radiator ($300-$800) - best cooling, direct fit for many chassis. 2) Custom radiator with LS inlet/outlet positions. 3) Modified factory radiator with adapters. Popular brands: Mishimoto, Griffin, Champion, CSF. Ensure proper sizing: minimum 2-row aluminum for street, 3-row for high-performance. Electric fans are recommended for clearance and cooling efficiency.'
+  },
+  {
+    category: 'Cooling',
+    question: 'Can I use my factory accessories with an LS swap?',
+    answer: 'Generally no, you\'ll need LS-specific accessories or aftermarket solutions. LS engines use different mounting positions and drive systems. You\'ll need: 1) LS alternator or aftermarket high-output unit. 2) LS power steering pump or electric power steering. 3) LS A/C compressor or aftermarket Sanden unit. 4) LS water pump (truck vs car style). 5) LS harmonic balancer and serpentine belt system. Aftermarket bracket kits from Holley, ICT Billet, and others simplify accessory installation. Budget $500-$1,500 for complete accessory systems.'
+  },
+  // Tuning & Performance
+  {
+    category: 'Tuning',
+    question: 'Do I need to tune my LS engine after swapping?',
+    answer: 'Yes, tuning is essential for proper operation, performance, and reliability. Even if using a factory ECU, you\'ll need to disable VATS/security, adjust for transmission type, and optimize fuel/timing tables. Options: 1) HP Tuners or EFI Live for factory ECU tuning ($400-$800 software + $300-$500 professional tune). 2) Standalone ECU with built-in tuning software. 3) Professional dyno tuning ($500-$1,500). Minimum tune requirements: VATS delete, transmission type, cooling fan control, speedometer calibration.'
+  },
+  {
+    category: 'Tuning',
+    question: 'How much horsepower will my LS swap make?',
+    answer: 'Stock LS engines range from 270hp (LR4) to 638hp (LT4 supercharged). Common outputs: LS1 (350hp), LS2 (400hp), LS3 (430hp), LS6 (405hp), LS7 (505hp), LSA (556hp), LQ4/LQ9 (300-345hp). With basic bolt-ons (headers, intake, tune), expect 30-50hp gains. Camshaft upgrades add 50-100hp. Forced induction (turbo/supercharger) can double or triple power. Budget builds (LQ4 + cam + tune) can achieve 450-500hp. High-end builds (LS3 + boost) can exceed 1,000hp.'
+  },
   // Subscription FAQs
   {
     category: 'Subscription',
